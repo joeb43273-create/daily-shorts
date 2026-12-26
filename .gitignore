@@ -1,0 +1,7 @@
+node_modules/
+k.onnx
+voices.npz
+*.wav
+*.wav.json
+*.png
+__pycache__/
