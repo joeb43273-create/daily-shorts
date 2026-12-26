@@ -2,9 +2,12 @@ import os,sys,random,math
 sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cairocffi as c
 from kit import W,H,on,mix,run
-LINES=["An octopus has three hearts.","Two of them push blood through the gills, one on each side.",
-"The third pumps it around the rest of the body.","But when an octopus swims, that third heart stops beating.",
-"Swimming wears it out so fast that it usually prefers to crawl.","And its blood? It's blue, because it carries oxygen with copper instead of iron."]
+LINES=["So here's something weird. An octopus has three hearts.",
+"Two of them just push blood through the gills.",
+"The third one pumps it around the rest of the body.",
+"But the moment an octopus starts swimming, that third heart just stops!",
+"So swimming wears it out, fast. That's why it would much rather crawl.",
+"Oh, and its blood? It's blue! Because it carries oxygen with copper, instead of iron."]
 random.seed(4); BUB=[(random.random()*W,random.random()*H,random.uniform(4,15),random.uniform(50,130)) for _ in range(34)]
 bg=c.ImageSurface(c.FORMAT_RGB24,W,H); x=c.Context(bg)
 g=c.LinearGradient(0,0,0,H)
@@ -20,13 +23,13 @@ def arm(i,t,sw,cr):
     for j in range(31):
         u=j/30; wv=math.sin(t*2.6+i*1.3-u*5)
         ax=f*150+f*330*u**.8+wv*48*u; ay=150+330*u-140*abs(f)*u*u+math.cos(t*2+i)*18*u
-        bx=f*120+f*20*u+math.sin(t*7-u*4)*30*u; by=150+600*u
+        bx=f*120+f*20*u+math.sin(t*7-u*4)*30*u; by=150+530*u
         gx=f*150+f*380*u+math.sin(t*4+i*2)*40*u; gy=150+230*min(1,u*1.5)-55*max(0,math.sin(t*4+i*2))*u
         px,py=ax+(bx-ax)*sw,ay+(by-ay)*sw; pts.append((px+(gx-px)*cr,py+(gy-py)*cr))
     return pts
 def layout(t,S):
     sw=on(t,S[3],.8)*(1-on(t,S[4],.8)); cr=on(t,S[4],.8)*(1-on(t,S[5],.8)); return sw,cr
-def draw(x,t,S):
+def draw(x,t,S,say):
     x.set_source_surface(bg); x.paint()
     sw,cr=layout(t,S)
     for bx,by,r,v in BUB:
@@ -36,7 +39,7 @@ def draw(x,t,S):
         x.move_to(0,sy+30)
         for q in range(0,W+1,40): x.line_to(q,sy+30+math.sin(q/130+t*1.2)*14)
         x.line_to(W,H); x.line_to(0,H); x.close_path(); x.set_source_rgb(.62,.50,.36); x.fill()
-    bl=on(t,S[5]+1.1,.8); body=mix(CORAL,(.80,.62,.70),bl); dk=mix(DARK,(.62,.45,.58),bl)
+    bl=on(t,say('blue')-.1,.5); body=mix(CORAL,(.80,.62,.70),bl); dk=mix(DARK,(.62,.45,.58),bl)
     x.save(); x.translate(540+math.sin(t*1.1)*18+cr*math.sin((t-S[4])*1.1)*110, 800+math.sin(t*1.7)*16-sw*(110+45*math.sin(t*7))+cr*70); x.rotate(sw*.16)
     x.set_line_cap(c.LINE_CAP_ROUND)
     arms=[arm(i,t,sw,cr) for i in range(8)]
@@ -56,10 +59,10 @@ def draw(x,t,S):
         x.save(); x.translate(sx*120,60); bk=.1 if (t%3.7)<.13 else 1; x.scale(1,bk); x.arc(0,0,56,0,7); x.set_source_rgb(1,.98,.92); x.fill()
         x.rectangle(-32,-13+0,64,26); x.set_source_rgb(.08,.08,.14); x.fill(); x.restore()
     beat=lambda ph: 1+.16*max(0,math.sin((t+ph)*2*math.pi*1.1))**3
-    stop=on(t,S[3]+1.7,.4)*(1-on(t,S[4]+.6,.6))
+    stop=on(t,say('stops'),.3)*(1-on(t,S[4]+.6,.6))
     two=on(t,S[1],.3)*(1-on(t,S[2],.3)); one=on(t,S[2],.3)*(1-on(t,S[3],.3))
     for k,(hx,hy) in enumerate(((-165,-200),(165,-200),(0,-270))):
-        pop=on(t,S[0]+.75+k*.22,.3)
+        pop=on(t,say('three')+k*.2,.3)
         if not pop: continue
         col=mix(RED,BLUE,bl); b=beat(k*.12)
         if k==2: col=mix(col,GREY,stop); b=1+(b-1)*(1-stop)
