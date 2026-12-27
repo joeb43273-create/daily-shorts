@@ -45,3 +45,12 @@ def sounds(wav, words):
             r.append((float(em[s.start:s.end, kinds.index(p)+1].max().exp()), p, names[int(best.argmax())]))
         out.append(min(r) if r else (1., '', '')); i += len(w)
     return out
+
+def foreign(a, sr, _m=[]):
+    """Highest chance, over 3 second stretches, that the speaker sounds British, Australian or Indian rather than North American."""
+    import librosa
+    from transformers import pipeline
+    if not _m: _m.append(pipeline('audio-classification', model='dima806/english_accents_classification'))
+    a, n = librosa.resample(a, orig_sr=sr, target_sr=16000), 48000
+    return max(sum(r['score'] for r in _m[0]({'raw': a[i:i+n], 'sampling_rate': 16000}, top_k=None) if r['label'] not in ('us', 'canada'))
+               for i in sorted({*range(0, max(1, len(a)-n), 16000), max(0, len(a)-n)}))

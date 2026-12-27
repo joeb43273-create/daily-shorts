@@ -82,11 +82,12 @@ def narrate(lines, wav, keys, holds={}):
     tm, parts, at = [], [], .25
     for n, line in enumerate(lines):
         words, good = line.split(), None
-        for take in range(12):
-            torch.manual_seed(100*n+take); a, sr, pitch = record(line); sf.write(wav, a, sr)
+        for take in range(20):
+            torch.manual_seed(100*n+take); from speech import foreign; a, sr, pitch = record(line); sf.write(wav, a, sr)
             heard, sure = hear(wav); wrong, weakest = mispronounced(wav, words, keys)
             why = (f'heard: {heard}' if letters(heard) != letters(line) else f'a word is unclear ({sure:.2f})' if sure < .5 else
-                   f'mispronounced {wrong}' if wrong else f'voice drifted to {pitch:.0f} Hz' if not PITCH[0] < pitch < PITCH[1] else '')
+                   f'mispronounced {wrong}' if wrong else f'voice drifted to {pitch:.0f} Hz' if not PITCH[0] < pitch < PITCH[1] else
+                   f'accent slipped ({slip:.2f})' if (slip := foreign(a, sr)) > .2 else '')
             if not why:
                 try: seg = align(wav, words)
                 except AssertionError: seg, why = [], 'could not time the words'
