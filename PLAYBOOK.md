@@ -2,6 +2,14 @@
 
 Channel: AimedLiving. Illustrated animation, 15-45 seconds (What if stories 60-80; Default Male Voice; the stick figure format has no narrator), for a general audience.
 
+## 3D style (owner, 2026-12-27: every new video, every format, until he says otherwise)
+Picture is built in three.js, not flat cairo. Start from `three001/scene.html` (toon shading, ink outlines, lit sets, moving camera, particles, captions) and write a new scene file per episode in `three001/`, with new characters and sets; render with `three001/shoot.js` (usage at its top). This replaces the flat drawing in the format notes below; their story, pacing, caption and check rules still apply. Stick figures and What if stories are 3D too.
+- Narrated: run `kit.run` with a plain `draw` to record and verify the voice, take word times from `NAME.wav.json`, then render the 3D scene with that mp4 as `voice.mp4` (audio is copied, so it stays verified). Caption text and times go in the scene.
+- Stick figures (silent): make the sound track with `stick.soundtrack`, wrap it in an mp4 of the video's length, and use it as `voice.mp4`.
+- Music, if any, is mixed afterwards and re-checked (see `three001/music.py`).
+- Look at stills across every beat before the full render. Rendering is about 0.5 s a frame (a 60 s video is about 15 minutes); run it with nohup.
+- If a 3D scene can't be made to pass the quality gate, say so in the report instead of posting a weak one.
+
 ## Formats (variety, not a fixed cycle; read RESEARCH.md first)
 
 Owner's order (2026-12-26): chefs on 2026-12-30, fruit story on 2026-12-31. After that, pick a format not used in the last 4 videos (see LOG.md) and vary the order. Check RESEARCH.md's quality checklist before rendering. If RESEARCH.md is over 14 days old, refresh it with web searches (only numbers you actually saw) and add any promising new format here.
