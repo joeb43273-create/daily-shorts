@@ -80,3 +80,6 @@ Voice: `narrator_deep.flac` ("Jeremy Q", voice-donations set of kyutai/tts-voice
 ## TikTok (owner asked 2026-12-26; active once a TikTok channel is connected in Buffer)
 Same video, same day, 12:00 PM Pacific, on the TikTok channel: schedulingType automatic, metadata.tiktok.isAiGenerated true, caption = YouTube title and description, at most 5 hashtags. Buffer free: 10 queued posts per channel.
 No TikTok-app sounds (they need manual posting); music is baked into the video, original only.
+
+## Instagram (owner asked 2026-12-26; active once an Instagram channel is connected in Buffer)
+Same video, same time, as a Reel: schedulingType automatic (needs a Creator or Business account), metadata.instagram type reel, shouldShareToFeed true, isAiGenerated true, at most 5 hashtags.
