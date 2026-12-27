@@ -1,4 +1,4 @@
-# Daily Shorts: how each episode is made (one a day, 12:00 PM Pacific)
+# Daily Shorts: how each episode is made (one a day, posted 12:00 PM Pacific, made days ahead)
 
 Channel: AimedLiving. Illustrated animation, 15-45 seconds (What if stories 60-80; Default Male Voice; the stick figure format has no narrator), for a general audience.
 
@@ -47,8 +47,8 @@ Every video is new: a new topic, story or set of dishes, and a new title. Check 
 7. Add a line to LOG.md (date, number, format, topic or dishes or plot, title, source links for facts). Commit and push to the default branch.
 8. Buffer: upload_asset with url `https://raw.githubusercontent.com/joeb43273-create/daily-shorts/<commit sha>/videos/NNN_name.mp4`, wait until ready.
 9. The owner approved fully automatic posting on 2026-12-26: do not ask before scheduling a video that passed every check.
-   First check list_posts: at most one post a day, at 12:00 PM America/Los_Angeles. If today already has a post in any status, stop.
-   create_post on the YouTube channel (Buffer shows it as "Terrell Childs"; it is @AimedLiving): schedulingType automatic, mode customScheduled at the slot time America/Los_Angeles today, type short, category 27 (Education), public, not made for kids.
+   First check list_posts: at most one post per account per date, at 12:00 PM America/Los_Angeles.
+   create_post on the YouTube channel (Buffer shows it as "Terrell Childs"; it is @AimedLiving): schedulingType automatic, mode customScheduled at 12:00 PM America/Los_Angeles on the target date, type short, category 27 (Education), public, not made for kids.
    isAiGenerated: true, always: the narrator is a copy of a real person's voice, which YouTube requires creators to disclose.
    Keep the tone for all ages, not aimed mainly at children: no nursery style, no "hey kids".
 
@@ -69,7 +69,8 @@ Sources and confidence are in RESEARCH.md. Do not schedule a video until all of 
 8. Look before scheduling: `ffmpeg -i videos/NNN.mp4 -vf "select='eq(n,0)',scale=360:-1" -frames:v 1 cover.png` and open it, then check stills through the video. If a check fails, fix and re-render; never lower the bar to fill a slot.
 9. Never delete and repost a flop, never bait comments.
 
-## Schedule (owner, 2026-12-26)
+## Schedule (owner, 2026-12-26, updated 12-27)
+The task runs daily at 12:30 PM Pacific and makes the video for 3 days later (12-27 makes 12-30), so there is always a lead. Dates in this file are posting dates.
 One Short a day at 12:00 PM America/Los_Angeles (Buffer's free plan allows one per 24 hours). Never get around the limit with another tool.
 Already scheduled: 001 on 12-27, 002 on 12-28, 003 on 12-29. Make nothing for those days.
 
