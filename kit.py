@@ -105,7 +105,7 @@ def captions(x, t, tm, y=1500):
             x.set_source_rgb(*((1, .82, .30) if a <= t < until else (1, 1, 1))); x.fill(); px += x.text_extents(w+' ')[4]
         return
 
-def run(name, lines, draw, keys, holds={}):
+def run(name, lines, draw, keys, holds={}, cap=captions):
     """draw(ctx, t, S, say): paint the whole frame; S = start time of each line, say("word") = when that word is spoken.
     keys = the words that must be pronounced exactly right, space-separated, lower case.
     env/bin/python episodes/X.py         -> videos/NAME.mp4
@@ -120,7 +120,7 @@ def run(name, lines, draw, keys, holds={}):
     say = lambda word, n=1: [q[0] for q in tm if re.sub(r'\W', '', q[2].lower()) == word][n-1]  # when a word is spoken
     def frame(t):
         s = c.ImageSurface(c.FORMAT_RGB24, W, H); x = c.Context(s)
-        x.save(); draw(x, t, S, say); x.restore(); captions(x, t, tm); return s
+        x.save(); draw(x, t, S, say); x.restore(); cap(x, t, tm); return s
     if 'stills' in sys.argv:
         sheet = c.ImageSurface(c.FORMAT_RGB24, 360*len(lines), 640); x = c.Context(sheet); x.scale(1/3, 1/3)
         for i, a in enumerate(S): x.set_source_surface(frame(a+((S+[D])[i+1]-a)*.75), i*W, 0); x.paint()

@@ -19,7 +19,7 @@ Already promised to the owner: chefs on 2026-12-28, fruit story on 2026-12-29. A
 - **Visual puzzle**: show it, pause, solve.
 - **Would you rather / survival choice / what if / size ranking**: less proven, use occasionally.
 
-Match the format's style sheet in RESEARCH.md (framing, colors, caption style, banners, name cards) as closely as code drawing allows; write a different captions function for that episode when the style calls for it. Draw with shading, highlights and soft light for the 3D-looking styles.
+Match the format's style sheet in RESEARCH.md (framing, colors, caption style, banners, name cards) as closely as code drawing allows; pass your own `cap(x, t, words)` to `run` when the style calls for it. Draw with shading, highlights and soft light for the 3D-looking styles.
 Do not use ElevenLabs or other AI images: the owner's plan is free, which bars commercial use. Revisit only if the owner says they upgraded and approves spending credits.
 
 For countdowns, pass `holds={line_index: seconds}` to `run` to add silence after a line (0 = first line); draw the countdown during it. Facts in any format get checked (step 3).
