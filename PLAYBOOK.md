@@ -1,10 +1,10 @@
 # Daily Shorts: how each episode is made (one a day, 12:00 PM Pacific)
 
-Channel: AimedLiving. Illustrated animation, 15-45 seconds (Default Male Voice; the stick figure format has no narrator), for a general audience.
+Channel: AimedLiving. Illustrated animation, 15-45 seconds (What if stories 60-80; Default Male Voice; the stick figure format has no narrator), for a general audience.
 
 ## Formats (variety, not a fixed cycle; read RESEARCH.md first)
 
-Already promised to the owner: chefs on 2026-12-28, fruit story on 2026-12-29. After that, pick a format not used in the last 4 videos (see LOG.md) and vary the order. Check RESEARCH.md's quality checklist before rendering. If RESEARCH.md is over 14 days old, refresh it with web searches (only numbers you actually saw) and add any promising new format here.
+Owner's order (2026-12-26): chefs on 2026-12-30, fruit story on 2026-12-31. After that, pick a format not used in the last 4 videos (see LOG.md) and vary the order. Check RESEARCH.md's quality checklist before rendering. If RESEARCH.md is over 14 days old, refresh it with web searches (only numbers you actually saw) and add any promising new format here.
 
 - **Facts**: surprising animal and science facts (steps 3-4 below).
 - **Chefs** ("Who cooks for you?"): original animal-people chefs. Open with "Who cooks for you?", then for each of 3-4 chefs show the character and their food, and say the name and the dish. Make every dish look delicious. End with "Comment who you pick!" Each episode brings back some regulars and adds at least one new chef.
@@ -15,10 +15,11 @@ Already promised to the owner: chefs on 2026-12-28, fruit story on 2026-12-29. A
 - **Spot the fake / odd one out**: "One of these is lying", then reveal why.
 - **Tiny crew**: little workers clean up or fix something (a fridge, a phone, a body). Facts must be sourced; no health advice.
 - **Stick figures** (owner approved 2026-12-26, "that's actually really good"): no narrator. Copy the technique of `episodes/stick_example.py` using `stick.py` (poses, rig, sounds, `render`), but write a new story, set and gags every time; never reuse the pizza story. Cast in CAST.md; new figures are welcome if they look original. Never copy another creator's characters (no Alan Becker colour cast or ringed head), worlds (no Minecraft) or stories. Style: fixed camera, one detailed stage with the floor low, smooth bent limbs, posture shows mood, an empty beat before a gag, the action in a few frames with fading smear copies, shake and impact star, a held reaction, a loopable or "THE END?" finish. Short title box only, no captions. Checks, instead of narration: look at `sheet` stills at every story beat, then at frame strips of the fastest actions (ffmpeg tile), and fix anything floating, clipped, hidden or confusing before rendering the final. New poses go in stick.py.
+- **What if story** (owner approved 2026-12-26): see its section below.
 - **Mini story**: a character mid-trouble, one twist, 25-35s.
 - **Visual gag**: setup, escalation, twist, few words.
 - **Visual puzzle**: show it, pause, solve.
-- **Would you rather / survival choice / what if / size ranking**: less proven, use occasionally.
+- **Would you rather / survival choice / size ranking**: less proven, use occasionally.
 
 Match the format's style sheet in RESEARCH.md (framing, colors, caption style, banners, name cards) as closely as code drawing allows; pass your own `cap(x, t, words)` to `run` when the style calls for it. Draw with shading, highlights and soft light for the 3D-looking styles.
 Do not use ElevenLabs or other AI images: the owner's plan is free, which bars commercial use. Revisit only if the owner says they upgraded and approves spending credits.
@@ -70,8 +71,8 @@ Sources and confidence are in RESEARCH.md. Do not schedule a video until all of 
 
 ## Schedule (owner, 2026-12-26)
 One Short a day at 12:00 PM America/Los_Angeles (Buffer's free plan allows one per 24 hours). Never get around the limit with another tool.
-Episode 002 (stuck drink) is already scheduled for 2026-12-30, so make nothing for that day.
+Already scheduled: 001 on 12-27, 002 on 12-28, 003 on 12-29. Make nothing for those days.
 
-## Format: "What if" story (preview made 2026-12-26; use in daily posts only after the owner approves it)
+## Format: "What if" story (owner approved 2026-12-26 for daily posts)
 Copy the technique of `episodes/003_extra_minute.py` (60-80 s; style sheet in RESEARCH.md) with a new story, sets and characters every time.
 Voice: `narrator_deep.flac` ("Jeremy Q", voice-donations set of kyutai/tts-voices), pitch range (75,185). Checks run line by line on the finished file; keep music under -29 dB relative and mute it where a check fails.
