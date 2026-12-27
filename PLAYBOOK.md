@@ -1,4 +1,4 @@
-# Daily Shorts: how each episode is made (two a day: 10:00 AM and 4:00 PM Pacific)
+# Daily Shorts: how each episode is made (one a day, 12:00 PM Pacific)
 
 Channel: AimedLiving. Illustrated animation, 15-45 seconds (Default Male Voice; the stick figure format has no narrator), for a general audience.
 
@@ -38,7 +38,7 @@ Every video is new: a new topic, story or set of dishes, and a new title. Check 
    Write it the way a funny, curious friend talks: contractions, reactions ("Oh, and its blood?"), varied sentence length, some "!" and "?". Spell out numbers. Each line is recorded separately with Chatterbox in the **Default Male Voice** (`default_male_voice.flac`, EMOTION .7 in kit.py). The owner approved it on 2026-12-26 for all future videos; never change it unless the owner asks.
    Every take is checked twice: a word recognizer (are the words right?) and a sound recognizer (are the key words pronounced right?). Rejected takes are normal. If a line never passes, reword it and run again.
    List the key words in `run(..., keys)`: the topic, every animal, name, number and science term.
-   Never loosen or skip the check, and never publish a narrated video that didn't print "narration verified". Missing a slot is better than posting a bad one.
+   Never loosen or skip the check, and never publish a narrated video that didn't print "narration verified". Missing a day is better than posting a bad one.
 5. Copy the shape of `episodes/001_octopus.py` into a new `episodes/NNN_name.py`: LINES, `draw(x, t, S, say)`, `run(name, LINES, draw, keys)`.
    Draw new artwork, setting, colors and motion for this episode (recurring characters keep their look). Never reskin an old episode: YouTube does not pay for templated videos.
    No known characters, logos, or copied artwork. Keep important art above y=1400; captions sit at y=1500.
@@ -46,7 +46,7 @@ Every video is new: a new topic, story or set of dishes, and a new title. Check 
 7. Add a line to LOG.md (date, number, format, topic or dishes or plot, title, source links for facts). Commit and push to the default branch.
 8. Buffer: upload_asset with url `https://raw.githubusercontent.com/joeb43273-create/daily-shorts/<commit sha>/videos/NNN_name.mp4`, wait until ready.
 9. The owner approved fully automatic posting on 2026-12-26: do not ask before scheduling a video that passed every check.
-   First check list_posts: at most two posts a day, one in the 10:00 AM slot and one in the 4:00 PM slot (America/Los_Angeles). Make a video only for each slot with no post today (any status) whose time is still ahead. If both are filled, stop. The two videos of a day use different formats; finish and schedule the 10:00 one before starting the 4:00 one, so a failure costs only one.
+   First check list_posts: at most one post a day, at 12:00 PM America/Los_Angeles. If today already has a post in any status, stop.
    create_post on the YouTube channel (Buffer shows it as "Terrell Childs"; it is @AimedLiving): schedulingType automatic, mode customScheduled at the slot time America/Los_Angeles today, type short, category 27 (Education), public, not made for kids.
    isAiGenerated: true, always: the narrator is a copy of a real person's voice, which YouTube requires creators to disclose.
    Keep the tone for all ages, not aimed mainly at children: no nursery style, no "hey kids".
@@ -68,9 +68,9 @@ Sources and confidence are in RESEARCH.md. Do not schedule a video until all of 
 8. Look before scheduling: `ffmpeg -i videos/NNN.mp4 -vf "select='eq(n,0)',scale=360:-1" -frames:v 1 cover.png` and open it, then check stills through the video. If a check fails, fix and re-render; never lower the bar to fill a slot.
 9. Never delete and repost a flop, never bait comments.
 
-## Current limit (2026-12-26): one post a day
-Buffer's free plan refuses a second YouTube Short in 24 hours. Until the owner says otherwise, fill only the 10:00 AM slot and make nothing for 4:00 PM. Do not get around the limit with another tool.
-Episode 002 (stuck drink) is a Buffer draft the owner may upload by hand. Before using it, check it is not already on the channel; if the owner didn't post it and asks, it can take a later slot.
+## Schedule (owner, 2026-12-26)
+One Short a day at 12:00 PM America/Los_Angeles (Buffer's free plan allows one per 24 hours). Never get around the limit with another tool.
+Episode 002 (stuck drink) is already scheduled for 2026-12-30, so make nothing for that day.
 
 ## Format: "What if" story (preview made 2026-12-26; use in daily posts only after the owner approves it)
 Copy the technique of `episodes/003_extra_minute.py` (60-80 s; style sheet in RESEARCH.md) with a new story, sets and characters every time.
