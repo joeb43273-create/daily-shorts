@@ -67,3 +67,7 @@ Sources and confidence are in RESEARCH.md. Do not schedule a video until all of 
 7. Title under 100 characters, names the subject and the open question, not the answer. Few topical hashtags, one plain description line.
 8. Look before scheduling: `ffmpeg -i videos/NNN.mp4 -vf "select='eq(n,0)',scale=360:-1" -frames:v 1 cover.png` and open it, then check stills through the video. If a check fails, fix and re-render; never lower the bar to fill a slot.
 9. Never delete and repost a flop, never bait comments.
+
+## Current limit (2026-12-26): one post a day
+Buffer's free plan refuses a second YouTube Short in 24 hours. Until the owner says otherwise, fill only the 10:00 AM slot and make nothing for 4:00 PM. Do not get around the limit with another tool.
+Episode 002 (stuck drink) is a Buffer draft the owner may upload by hand. Before using it, check it is not already on the channel; if the owner didn't post it and asks, it can take a later slot.
