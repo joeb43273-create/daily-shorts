@@ -61,7 +61,7 @@ def mispronounced(wav, words, keys):
     r = [(w, p, h, round(q, 2)) for w, (q, p, h) in zip(words, sounds(wav, words)) if re.sub(r"[^a-z']", '', w.lower()) in keys]
     return [q for q in r if q[3] < .3], min((q[3] for q in r), default=1)
 
-def narrate(lines, wav, keys):
+def narrate(lines, wav, keys, holds={}):
     """Record each line until a take passes every check.
     Returns [(start, end, word, line number)] and total seconds. Refuses to continue if a line never passes."""
     import torch
@@ -83,7 +83,7 @@ def narrate(lines, wav, keys):
         assert good, f'Line {n+1} never passed. Reword it; do not publish this one.'
         a, seg = good
         a = a*(.08/np.sqrt(np.mean(a[np.abs(a) > .01]**2)))  # same loudness for every line
-        tm += [(s+at, e+at, w, n) for (s, e), w in zip(seg, words)]; parts += [a, np.zeros(int(.28*sr), np.float32)]; at += len(a)/sr+int(.28*sr)/sr
+        tm += [(s+at, e+at, w, n) for (s, e), w in zip(seg, words)]; parts += [a, np.zeros(int((.28+holds.get(n, 0))*sr), np.float32)]; at += len(a)/sr+int((.28+holds.get(n, 0))*sr)/sr
     a = np.concatenate([np.zeros(int(.25*sr), np.float32), *parts, np.zeros(int(.6*sr), np.float32)]).astype(np.float32); sf.write(wav, a, sr)
     return tm, len(a)/sr
 
@@ -105,7 +105,7 @@ def captions(x, t, tm, y=1500):
             x.set_source_rgb(*((1, .82, .30) if a <= t < until else (1, 1, 1))); x.fill(); px += x.text_extents(w+' ')[4]
         return
 
-def run(name, lines, draw, keys):
+def run(name, lines, draw, keys, holds={}):
     """draw(ctx, t, S, say): paint the whole frame; S = start time of each line, say("word") = when that word is spoken.
     keys = the words that must be pronounced exactly right, space-separated, lower case.
     env/bin/python episodes/X.py         -> videos/NAME.mp4
@@ -113,9 +113,9 @@ def run(name, lines, draw, keys):
     wav, cache = f'{ROOT}/{name}.wav', f'{ROOT}/{name}.wav.json'; keys = keys.split()
     missing = set(keys)-{re.sub(r"[^a-z']", '', w.lower()) for l in lines for w in l.split()}
     assert keys and not missing, f'keys must be words from the script: {missing}'
-    if os.path.exists(cache) and json.load(open(cache))[0] == [lines, keys]: _, tm, D = json.load(open(cache))
+    if os.path.exists(cache) and json.load(open(cache))[0] == [lines, keys, [[n, s] for n, s in holds.items()]]: _, tm, D = json.load(open(cache))
     else:
-        tm, D = narrate(lines, wav, keys); json.dump([[lines, keys], tm, D], open(cache, 'w'))
+        tm, D = narrate(lines, wav, keys, holds); json.dump([[lines, keys, list(holds.items())], tm, D], open(cache, 'w'))
     S = [next(q[0] for q in tm if q[3] == i) for i in range(len(lines))]
     say = lambda word, n=1: [q[0] for q in tm if re.sub(r'\W', '', q[2].lower()) == word][n-1]  # when a word is spoken
     def frame(t):

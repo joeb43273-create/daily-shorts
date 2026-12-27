@@ -2,11 +2,24 @@
 
 Channel: AimedLiving. Illustrated animation, Default Male Voice, 20-45 seconds, for a general audience.
 
-## Formats (take turns: facts, chefs, fruit story, then repeat; LOG.md shows which came last)
+## Formats (variety, not a fixed cycle; read RESEARCH.md first)
+
+Pick a format not used in the last 4 videos (see LOG.md) and vary the order. Check RESEARCH.md's quality checklist before rendering. If RESEARCH.md is over 14 days old, refresh it with web searches (only numbers you actually saw) and add any promising new format here.
 
 - **Facts**: surprising animal and science facts (steps 3-4 below).
 - **Chefs** ("Who cooks for you?"): original animal-people chefs. Open with "Who cooks for you?", then for each of 3-4 chefs show the character and their food, and say the name and the dish. Make every dish look delicious. End with "Comment who you pick!" Each episode brings back some regulars and adds at least one new chef.
 - **Fruit story**: original fruit-people in a short story with a hook, a twist and a payoff (or a to-be-continued). Recurring cast plus new faces. Keep it clean: no cheating or sexual drama, gore or cruelty.
+
+- **Guess it**: silhouette or zoomed detail, 3 rounds, countdown, hardest last, "comment your score".
+- **Picture riddle**: emoji-style clues for foods, places or idioms (draw them; no movies or brands).
+- **Spot the fake / odd one out**: "One of these is lying", then reveal why.
+- **Tiny crew**: little workers clean up or fix something (a fridge, a phone, a body). Facts must be sourced; no health advice.
+- **Mini story**: a character mid-trouble, one twist, 25-35s.
+- **Visual gag**: setup, escalation, twist, few words.
+- **Visual puzzle**: show it, pause, solve.
+- **Would you rather / survival choice / what if / size ranking**: less proven, use occasionally.
+
+For countdowns, pass `holds={line_index: seconds}` to `run` to add silence after a line (0 = first line); draw the countdown during it. Facts in any format get checked (step 3).
 
 Recurring characters live in CAST.md (name, species or fruit, look, personality) with their drawing code in cast.py, so they look the same every time. Create both with the first episode that needs them and add each new character. Use ordinary, easy-to-pronounce names and list them in `keys`.
 
@@ -15,7 +28,7 @@ Recurring characters live in CAST.md (name, species or fruit, look, personality)
 Every video is new: a new topic, story or set of dishes, and a new title. Check LOG.md and Buffer's list_posts first. Recurring characters are fine; a reused script, dish lineup, plot or rendered video is not.
 
 1. `bash setup.sh`
-2. Read LOG.md. Take the next format in turn and pick something not covered there. For facts, don't repeat the last two subjects' type (animal, body, space, physics, plants...).
+2. Read LOG.md. Choose the format (see Formats) and pick something not covered there. For facts, don't repeat the last two subjects' type (animal, body, space, physics, plants...).
 3. Facts only: check every fact against at least two reliable sources (journals, museums, universities, NASA/NOAA, encyclopedias). Drop any claim that isn't solid.
 4. Write 5-8 short spoken lines: a surprising first line, one idea per line, a payoff at the end.
    Write it the way a funny, curious friend talks: contractions, reactions ("Oh, and its blood?"), varied sentence length, some "!" and "?". Spell out numbers. Each line is recorded separately with Chatterbox in the **Default Male Voice** (`default_male_voice.flac`, EMOTION .7 in kit.py). The owner approved it on 2026-12-26 for all future videos; never change it unless the owner asks.
