@@ -16,9 +16,11 @@ Channel: AimedLiving. Surprising animal and science facts, for a general audienc
 6. Run it with `env/bin/python episodes/NNN_name.py stills`, look at the picture, fix problems, then run it without `stills`. Recording takes several minutes.
 7. Add a line to LOG.md (date, number, topic, title, source links). Commit and push to the default branch.
 8. Buffer: upload_asset with url `https://raw.githubusercontent.com/joeb43273-create/daily-shorts/<commit sha>/videos/NNN_name.mp4`, wait until ready.
-9. Save each new episode as a draft (saveToDraft) and show it to the owner. Schedule it only once the owner approves that video.
-   Then create_post on the YouTube channel: automatic, customScheduled at 12:00 PM America/Los_Angeles, type short, category 27 (Education), public, not made for kids, AI-generated flag off while the art is clearly a cartoon (YouTube requires the flag for realistic AI content: turn it on for anything that could pass as real footage or a real person).
+9. The owner approved fully automatic posting on 2026-12-26: do not ask before scheduling a video that passed every check.
+   First check list_posts: only one post per day. If today already has one (any status), stop without making a video.
+   create_post on the YouTube channel (Buffer shows it as "Terrell Childs"; it is @AimedLiving): schedulingType automatic, mode customScheduled at 12:00 PM America/Los_Angeles today, type short, category 27 (Education), public, not made for kids.
+   isAiGenerated: true, always: the narrator is a copy of a real person's voice, which YouTube requires creators to disclose.
    Keep the tone for all ages, not aimed mainly at children: no nursery style, no "hey kids".
-   First check list_posts: only one post per day. If today's exists, stop.
+
 
 Default Male Voice (`default_male_voice.flac`): "Greggy", Unmute Voice Donation Project, CC0, huggingface.co/kyutai/tts-voices.
