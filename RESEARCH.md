@@ -48,3 +48,15 @@ No "Who cooks for you?" pick-one video was found: untested idea.
 - **Inside-the-body story**: flat fills, thick dark outlines, tiny mascot vs angry blob, red gradient, stacked pill banners on top, tilted stamp, big white caps below.
 - **Would-you-rather / pick-one**: glossy saturated toys, big 2-line outlined caps on top, choices labeled A-D, ask for a comment.
 - **Talking food**: cute food with face and limbs on a kitchen table, still camera, one handwritten word at a time.
+
+## Packaging and retention advice (studied 2026-12-26)
+Owner's reference (TikTok @adavia, about long-form thumbnails): packaging matters most; title and thumbnail must agree; huge subjects, no wasted space, even two-way splits, high-quality art.
+Shorts are mostly seen in the feed, so for us this applies to frame 1 (inference).
+
+Official YouTube: templated or mass-produced content is rejected from monetization; judge Shorts on "viewed vs. swiped away" and retention against videos of similar length; no ideal length; titles under 100 characters; hashtags optional; disappointing endings count against satisfaction.
+Creator opinion (mostly live-action, test on our animation): hook in the first frame or 2 seconds; topic matters more than polish; no filler; deliver the payoff then stop; rewatchable endings.
+Disagreements: hook window (first frame to 5 s); best length; closing calls to action.
+Rejected: second-account bait comments, "always go viral" claims.
+Monetization: from 2027-02-01 new applicants need 20M qualified Shorts views in 90 days (or 8,000 watch hours in 365) for ad revenue; members need 10M in 90 days to keep Shorts ad revenue (https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/).
+
+Watched by transcript, signed out, no audio: youtube.com/watch?v= n3jsYK_-aRU, rHLjxrbXmmY, _tWy-_otnUc, IPW-MF8Kp0I, TOxkB3j2YAA, vgq14_IqdYM.

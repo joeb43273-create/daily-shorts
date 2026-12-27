@@ -55,3 +55,15 @@ Every video is new: a new topic, story or set of dishes, and a new title. Check 
 Default Male Voice (`default_male_voice.flac`): "Greggy", Unmute Voice Donation Project, CC0, huggingface.co/kyutai/tts-voices.
 
 Studying reference videos: only when the owner asks in a chat. What worked was the built-in browser in the owner's desktop app, signed out, stepping through the video frame by frame (the cloud browser showed "Video unavailable").
+
+## Quality gate (every video, every format, no exceptions)
+Sources and confidence are in RESEARCH.md. Do not schedule a video until all of these pass.
+1. Frame 1 is the cover: the subject mid-action or in trouble, huge, eyes open, no wasted space, no title card, logo or intro. Short on-screen text only if it adds to the picture.
+2. Picture and title match: the subject and question are guessable from frame 1 alone, muted. Two-sided stories: the two subjects large, contrasting, split evenly.
+3. First 2 seconds say what is happening and what will be settled. A bare fact is not enough.
+4. One idea, no filler, something new every few seconds, a "but" or wrong guess, then the payoff and stop. Where it fits, the ending leads back into frame 1.
+5. Topic first: drop a dull topic rather than dressing it up.
+6. Visibly different from earlier episodes, with a real story or lesson (YouTube rejects templated, mass-produced content). Silent videos need a clear narrative.
+7. Title under 100 characters, names the subject and the open question, not the answer. Few topical hashtags, one plain description line.
+8. Look before scheduling: `ffmpeg -i videos/NNN.mp4 -vf "select='eq(n,0)',scale=360:-1" -frames:v 1 cover.png` and open it, then check stills through the video. If a check fails, fix and re-render; never lower the bar to fill a slot.
+9. Never delete and repost a flop, never bait comments.

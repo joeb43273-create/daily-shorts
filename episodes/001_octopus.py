@@ -41,6 +41,7 @@ def draw(x,t,S,say):
         x.line_to(W,H); x.line_to(0,H); x.close_path(); x.set_source_rgb(.62,.50,.36); x.fill()
     bl=on(t,say('blue')-.1,.5); body=mix(CORAL,(.80,.62,.70),bl); dk=mix(DARK,(.62,.45,.58),bl)
     x.save(); x.translate(540+math.sin(t*1.1)*18+cr*math.sin((t-S[4])*1.1)*50, 800+math.sin(t*1.7)*16-sw*(110+45*math.sin(t*7))+cr*70); x.rotate(sw*.16)
+    cover=1-on(t,1.4,.4); z0=1+.3*cover; x.translate(0,140*cover); x.scale(z0,z0)  # big subject in the opening frame
     x.set_line_cap(c.LINE_CAP_ROUND)
     arms=[arm(i,t,sw,cr) for i in range(8)]
     for i in (0,7,2,5,1,6,3,4):
@@ -56,17 +57,20 @@ def draw(x,t,S,say):
     x.curve_to(-250,0,-300,-90,-290,-230); x.curve_to(-280,-520,280,-520,290,-230); x.curve_to(300,-90,250,0,215,120); x.curve_to(120,230,-120,230,-215,120)
     x.set_source_rgb(*body); x.fill(); x.restore()
     for sx in(-1,1):
-        x.save(); x.translate(sx*120,60); bk=.1 if (t%3.7)<.13 else 1; x.scale(1,bk); x.arc(0,0,56,0,7); x.set_source_rgb(1,.98,.92); x.fill()
+        x.save(); x.translate(sx*120,60); bk=.1 if ((t+2)%3.7)<.13 else 1; x.scale(1,bk); x.arc(0,0,56,0,7); x.set_source_rgb(1,.98,.92); x.fill()
         x.rectangle(-32,-13+0,64,26); x.set_source_rgb(.08,.08,.14); x.fill(); x.restore()
     beat=lambda ph: 1+.16*max(0,math.sin((t+ph)*2*math.pi*1.1))**3
     stop=on(t,say('stops'),.3)*(1-on(t,S[4]+.6,.6))
     two=on(t,S[1],.3)*(1-on(t,S[2],.3)); one=on(t,S[2],.3)*(1-on(t,S[3],.3))
     for k,(hx,hy) in enumerate(((-165,-200),(165,-200),(0,-270))):
-        pop=on(t,say('three')+k*.2,.3)
+        pop=max(cover,on(t,say('three')+k*.2,.3))
         if not pop: continue
         col=mix(RED,BLUE,bl); b=beat(k*.12)
         if k==2: col=mix(col,GREY,stop); b=1+(b-1)*(1-stop)
         z=62*pop*b*(1+.28*(two if k<2 else one)); al=1-.6*(one if k<2 else two)
-        heart(x,hx,hy,z,col,al)
+        heart(x,hx,hy,z*(1+.3*cover),col,al)
     x.restore()
+    if cover>0:  # cover text matches the title
+        x.select_font_face('Inter Display',c.FONT_SLANT_NORMAL,c.FONT_WEIGHT_BOLD); x.set_font_size(170); w=x.text_extents('3 HEARTS?!')[4]
+        x.move_to(540-w/2,300); x.text_path('3 HEARTS?!'); x.set_line_join(c.LINE_JOIN_ROUND); x.set_source_rgba(.02,.05,.12,cover); x.set_line_width(30); x.stroke_preserve(); x.set_source_rgba(1,.84,.2,cover); x.fill()
 run('001_octopus',LINES,draw,'octopus three hearts blood gills pumps swimming copper oxygen')
