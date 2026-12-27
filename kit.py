@@ -2,7 +2,7 @@
 import json, os, re, subprocess, sys
 import cairocffi as c, numpy as np, soundfile as sf
 ROOT = os.path.dirname(os.path.abspath(__file__))
-W, H, FPS, VOICE = 1080, 1920, 30, int(os.environ.get('VOICE', 7))  # voice 5-9 are male
+W, H, FPS, EMOTION = 1080, 1920, 30, .7  # EMOTION: .5 is neutral, above .8 it starts slurring words
 
 def ease(x): x = min(1, max(0, x)); return x*x*(3-2*x)
 def on(t, start, d=.5): return ease((t-start)/d)
@@ -39,32 +39,52 @@ def hear(wav, _ears=[]):
     st = _ears[0].create_stream(); st.accept_waveform(16000, np.frombuffer(pcm, np.float32)); _ears[0].decode_stream(st); r = st.result
     return r.text, min((float(np.exp(p)) for t, p in zip(r.tokens, r.ys_log_probs) if re.search('[a-z]', t.lower())), default=0)
 
-def narrate(lines, wav):
-    """Record takes of the whole script until three are word-perfect, keep the clearest.
-    Returns [(start, end, word, line number)] and total seconds. Refuses to continue if no take is good."""
-    import sherpa_onnx as so
-    v, script = f'{ROOT}/voice3/', ' '.join(lines)
-    tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(num_threads=2, supertonic=so.OfflineTtsSupertonicModelConfig(
-        *[v+f for f in ('duration_predictor.int8.onnx', 'text_encoder.int8.onnx', 'vector_estimator.int8.onnx', 'vocoder.int8.onnx', 'tts.json', 'unicode_indexer.bin', 'voice.bin')]))))
-    words, good = [(w, i) for i, l in enumerate(lines) for w in l.split()], []
-    for take in range(10):
-        g = so.GenerationConfig(); g.sid, g.speed, g.num_steps, g.extra = VOICE, 1.05-.01*(take % 4), 32, {'lang': 'en'}
-        r = tts.generate(script, g); sr = r.sample_rate; a = np.array(r.samples, np.float32)
-        loud = np.flatnonzero(np.abs(a) > .01); a = a[loud[0]:loud[-1]]
-        cuts = np.flatnonzero(np.diff(loud) > .45*sr)  # shorten long silences so it keeps moving
-        for i in cuts[::-1]: p, q = loud[i]-loud[0], loud[i+1]-loud[0]; a = np.delete(a, slice(p+int(.2*sr), q-int(.2*sr)))
-        a = np.concatenate([np.zeros(int(.25*sr), np.float32), a, np.zeros(int(.9*sr), np.float32)]); sf.write(wav, a, sr)
-        heard, sure = hear(wav)
-        if letters(heard) != letters(script): print(f'take {take+1} rejected, heard: {heard}'); continue
-        if sure < .6: print(f'take {take+1} rejected, a word is unclear ({sure:.2f})'); continue
-        tm = [(s, e, w, i) for (s, e), (w, i) in zip(align(wav, [w for w, _ in words]), words)]
-        gap = [(p[2], q[2]) for p, q in zip(tm, tm[1:]) if p[2][-1].isalpha() and
-               np.convolve(np.abs(a[int(p[0]*sr):int((q[0]+q[1])/2*sr)]) < .01, np.ones(int(.17*sr)), 'valid').max(initial=0) >= int(.17*sr)]
-        if gap: print(f'take {take+1} rejected, pause inside a sentence near {gap}'); continue
-        print(f'take {take+1} good, clearest-word floor {sure:.2f}'); good.append((sure, a, tm))
-        if len(good) == 3: break
-    assert good, 'No take was good enough. Reword the lines named above; do not publish this one.'
-    _, a, tm = max(good, key=lambda q: q[0]); sf.write(wav, a, sr)
+def record(text, tts=[]):
+    """One Chatterbox take in the channel's voice (voice.flac, a donated CC0 recording)."""
+    import librosa, torch
+    if not tts:
+        from chatterbox.tts import ChatterboxTTS
+        from huggingface_hub import snapshot_download
+        tts.append(ChatterboxTTS.from_local(snapshot_download('ResembleAI/chatterbox', revision='5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18',
+            allow_patterns=['ve.safetensors', 't3_cfg.safetensors', 's3gen.safetensors', 'tokenizer.json', 'conds.pt']), 'cpu'))
+        tts[0].prepare_conditionals(f'{ROOT}/voice.flac', exaggeration=EMOTION)
+    a, sr = tts[0].generate(text, exaggeration=EMOTION, cfg_weight=.4)[0].numpy(), tts[0].sr
+    loud = np.flatnonzero(np.abs(a) > .01); cuts = np.flatnonzero(np.diff(loud) > .45*sr)
+    for i in cuts[::-1]: a = np.delete(a, slice(loud[i]+int(.2*sr), loud[i+1]-int(.2*sr)))  # shorten long silences so it keeps moving
+    loud = np.flatnonzero(np.abs(a) > .01); a = a[max(0, loud[0]-int(.03*sr)):loud[-1]+int(.08*sr)]
+    f0, voiced, _ = librosa.pyin(a, fmin=60, fmax=350, sr=sr)
+    return a, sr, float(np.median(f0[voiced]))
+
+def mispronounced(wav, words, keys):
+    """Key words with a wrong sound: (word, sound expected, sound heard, how sure). Also returns the weakest score."""
+    from speech import sounds
+    r = [(w, p, h, round(q, 2)) for w, (q, p, h) in zip(words, sounds(wav, words)) if re.sub(r"[^a-z']", '', w.lower()) in keys]
+    return [q for q in r if q[3] < .3], min((q[3] for q in r), default=1)
+
+def narrate(lines, wav, keys):
+    """Record each line until a take passes every check.
+    Returns [(start, end, word, line number)] and total seconds. Refuses to continue if a line never passes."""
+    import torch
+    tm, parts, at = [], [], .25
+    for n, line in enumerate(lines):
+        words, good = line.split(), None
+        for take in range(12):
+            torch.manual_seed(100*n+take); a, sr, pitch = record(line); sf.write(wav, a, sr)
+            heard, sure = hear(wav); wrong, weakest = mispronounced(wav, words, keys)
+            why = (f'heard: {heard}' if letters(heard) != letters(line) else f'a word is unclear ({sure:.2f})' if sure < .5 else
+                   f'mispronounced {wrong}' if wrong else f'voice drifted to {pitch:.0f} Hz' if not 80 < pitch < 170 else '')
+            if not why:
+                seg = align(wav, words)
+                gap = [p for p, u, v in zip(words, seg, seg[1:]) if p[-1].isalpha() and
+                       np.convolve(np.abs(a[int(u[0]*sr):int(sum(v)/2*sr)]) < .01, np.ones(int(.25*sr)), 'valid').max(initial=0) >= int(.25*sr)]
+                if gap: why = f'pause inside a sentence after {gap}'
+            print(f'line {n+1} take {take+1}', 'rejected, '+why if why else f'good, weakest key sound {weakest:.2f}', flush=True)
+            if not why: good = a, seg; break
+        assert good, f'Line {n+1} never passed. Reword it; do not publish this one.'
+        a, seg = good
+        a = a*(.08/np.sqrt(np.mean(a[np.abs(a) > .01]**2)))  # same loudness for every line
+        tm += [(s+at, e+at, w, n) for (s, e), w in zip(seg, words)]; parts += [a, np.zeros(int(.28*sr), np.float32)]; at += len(a)/sr+int(.28*sr)/sr
+    a = np.concatenate([np.zeros(int(.25*sr), np.float32), *parts, np.zeros(int(.6*sr), np.float32)]).astype(np.float32); sf.write(wav, a, sr)
     return tm, len(a)/sr
 
 def captions(x, t, tm, y=1500):
@@ -85,14 +105,17 @@ def captions(x, t, tm, y=1500):
             x.set_source_rgb(*((1, .82, .30) if a <= t < until else (1, 1, 1))); x.fill(); px += x.text_extents(w+' ')[4]
         return
 
-def run(name, lines, draw):
+def run(name, lines, draw, keys):
     """draw(ctx, t, S, say): paint the whole frame; S = start time of each line, say("word") = when that word is spoken.
-    python3 episodes/X.py         -> videos/NAME.mp4
-    python3 episodes/X.py stills  -> NAME-stills.png, one still per line, to look at before rendering"""
-    wav, cache = f'{ROOT}/{name}.wav', f'{ROOT}/{name}.wav.json'
-    if os.path.exists(cache) and json.load(open(cache))[0] == lines: _, tm, D = json.load(open(cache))
+    keys = the words that must be pronounced exactly right, space-separated, lower case.
+    env/bin/python episodes/X.py         -> videos/NAME.mp4
+    env/bin/python episodes/X.py stills  -> NAME-stills.png, one still per line, to look at before rendering"""
+    wav, cache = f'{ROOT}/{name}.wav', f'{ROOT}/{name}.wav.json'; keys = keys.split()
+    missing = set(keys)-{re.sub(r"[^a-z']", '', w.lower()) for l in lines for w in l.split()}
+    assert keys and not missing, f'keys must be words from the script: {missing}'
+    if os.path.exists(cache) and json.load(open(cache))[0] == [lines, keys]: _, tm, D = json.load(open(cache))
     else:
-        tm, D = narrate(lines, wav); json.dump([lines, tm, D], open(cache, 'w'))
+        tm, D = narrate(lines, wav, keys); json.dump([[lines, keys], tm, D], open(cache, 'w'))
     S = [next(q[0] for q in tm if q[3] == i) for i in range(len(lines))]
     say = lambda word, n=1: [q[0] for q in tm if re.sub(r'\W', '', q[2].lower()) == word][n-1]  # when a word is spoken
     def frame(t):
@@ -112,4 +135,6 @@ def run(name, lines, draw):
     assert abs(got-D) < .3 and got < 60, got
     heard, _ = hear(out)
     assert letters(heard) == letters(' '.join(lines)), f'Finished video does not match the script, do not publish: {heard}'
+    wrong, _ = mispronounced(out, ' '.join(lines).split(), keys)
+    assert not wrong, f'Finished video has mispronounced words, do not publish: {wrong}'
     print(out, round(got, 1), 's, narration verified')

@@ -69,4 +69,4 @@ def draw(x,t,S,say):
         z=62*pop*b*(1+.28*(two if k<2 else one)); al=1-.6*(one if k<2 else two)
         heart(x,hx,hy,z,col,al)
     x.restore()
-run('001_octopus',LINES,draw)
+run('001_octopus',LINES,draw,'octopus three hearts blood gills pumps swimming copper oxygen')
