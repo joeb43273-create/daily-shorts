@@ -7,6 +7,7 @@ Characters only. Dishes, plots and scripts from the unposted previews must not b
 | Chef Bruno | `bear(x,t,mouth)` | Brown bear, white coat. Warm and hearty. |
 | Chef Rosie | `fox(x,t,mouth)` | Orange fox, teal coat. Sweet and quick. |
 | Chef Max | `panda(x,t,mouth)` | Panda, yellow coat. Calm. |
+| Chef Olive | 3D: `three004/scene.html` | Brown owl, pink coat, big amber eyes. Bakes. Added in 004, where the 3D versions of all chefs are. |
 | Penny | `person(x,(.93,.14,.22),(.45,.35,.75),t,'berry',mood,mouth,look,tear)` | Strawberry, purple top. Hard-working baker. |
 | Lily | `person(x,(1,.82,.12),(.15,.55,.6),t,'lemon',mood,mouth,look)` | Lemon, teal top. Penny's friend and rival. |
 

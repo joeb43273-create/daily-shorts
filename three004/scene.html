@@ -1,0 +1,177 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="out" width="1080" height="1920"></canvas>
+<script src="timing.js"></script>
+<script type="importmap">{"imports":{"three":"../three001/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+const W=1080,H=1920,V=(x,y,z)=>new T.Vector3(x,y,z),sm=(a,b,t)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)},mix=(a,b,u)=>a+(b-a)*u;
+let seed=11;const R=(a=0,b=1)=>a+(b-a)*((seed=(seed*16807)%2147483647)/2147483647);
+const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});gl.setSize(W,H);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,W/H,.1,100);
+scene.add(new T.HemisphereLight(0xfff0d8,0x6a4030,1.55));
+const sun=new T.DirectionalLight(0xffdfa8,1.8);sun.position.set(4,8,7);scene.add(sun);
+const rim=new T.DirectionalLight(0xffa860,1.1);rim.position.set(-6,4,-3);scene.add(rim);
+const ramp=new T.DataTexture(new Uint8Array([105,105,105,255,175,175,175,255,235,235,235,255,255,255,255,255]),4,1);ramp.needsUpdate=true;
+const toon=(c,o={})=>new T.MeshToonMaterial({color:c,gradientMap:ramp,...o});
+const flat=(c,o={})=>new T.MeshBasicMaterial({color:c,...o});
+const INK=new T.ShaderMaterial({side:T.BackSide,uniforms:{w:{value:.028}},
+ vertexShader:'uniform float w;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normalize(normal)*w,1.);}',
+ fragmentShader:'void main(){gl_FragColor=vec4(.16,.06,.05,1.);}'});
+function mesh(g,mat,p=[0,0,0],par=scene,line=true){const m=new T.Mesh(g,mat);m.position.set(...p);if(line)m.add(new T.Mesh(g,INK));par.add(m);return m}
+const ball=(r,mat,p,par,line=true,s)=>{const m=mesh(new T.SphereGeometry(r,32,24),mat,p,par,line);if(s)m.scale.set(...s);return m};
+const box=(w,h,d,mat,p,par,line=true)=>mesh(new T.BoxGeometry(w,h,d),mat,p,par,line);
+const cyl=(a,b,h,mat,p,par,line=true)=>mesh(new T.CylinderGeometry(a,b,h,40),mat,p,par,line);
+const cone=(r,h,mat,p,par,line=true)=>mesh(new T.ConeGeometry(r,h,24),mat,p,par,line);
+const group=(par=scene,p=[0,0,0])=>{const g=new T.Group();g.position.set(...p);par.add(g);return g};
+const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+const sprite=(c,s,par,o=1,add=false)=>{const m=new T.Sprite(new T.SpriteMaterial({map:dot,color:c,transparent:true,opacity:o,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending}));m.scale.setScalar(s);par.add(m);return m};
+/* a limb is a capsule stretched between two points */
+function limb(par,r,mat){const g=group(par),c=mesh(new T.CylinderGeometry(r,r,1,20,1,true),mat,[0,0,0],g),a=ball(r,mat,[0,0,0],g),b=ball(r,mat,[0,0,0],g);
+ return(p,q)=>{const d=q.clone().sub(p),L=d.length();c.position.copy(p).addScaledVector(d,.5);c.scale.y=L;c.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());a.position.copy(p);b.position.copy(q)}}
+function tube(par,pts,r,mat,line=false){return mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>V(...p))),48,r,8),mat,[0,0,0],par,line)}
+
+/* a kitchen station per chef, far apart along x */
+function kitchen(x,wall,tile){const g=group(scene,[x,0,0]);
+ box(14,16,.2,toon(wall),[0,3,-3],g,false);
+ for(let i=-8;i<=8;i++)for(let j=0;j<6;j++)box(.62,.46,.06,toon(tile),[i*.68+(j%2)*.34,.3+j*.52,-2.88],g,false);
+ for(const y of[4.6]){box(6,.14,.6,toon(0x8a5230),[0,y,-2.6],g);for(let i=-4;i<=4;i++){const c=[0xe0533f,0xf2c24c,0x4fa3a0,0xfdf3e0][(i+8)%4];cyl(.2,.2,R(.35,.62),toon(c),[i*.62,y+.35,-2.6],g);cyl(.21,.21,.07,toon(0x8a5230),[i*.62,y+.7,-2.6],g)}}
+ for(const[px,r]of[[-1.75,.4],[1.8,.34]]){cyl(.03,.03,.7,toon(0x55403a),[px,4.15,-2.3],g,false);const p=cyl(r,r*.85,.2,toon(0xd9813e),[px,3.55,-2.3],g);p.rotation.x=1.45}
+ box(12,.3,3.2,toon(0xb4713c),[0,-.15,1],g);box(12,3,.2,toon(0x8a5230),[0,-1.8,2.55],g,false);
+ for(let i=-10;i<=10;i++)box(.04,3,.02,flat(0x5e3420),[i*.55,-1.8,2.67],g,false);box(12,.04,.02,flat(0x6e3c22),[0,.01,1.7],g,false);
+ for(const[px,py]of[[-2.6,3.2],[2.6,2.9],[0,5.6]])sprite(0xffc870,3,g,.35,true).position.set(px,py,-2.4);
+ return g}
+function hat(head,y=.78){const m=toon(0xfffaf0);cyl(.46,.48,.42,m,[0,y,0],head);for(const[x,dy,r]of[[-.34,.36,.33],[.34,.36,.33],[0,.48,.42]])ball(r,m,[x,y+dy,0],head)}
+const EYE=flat(0x1d1018),WHITE=toon(0xffffff,{emissive:0x555555}),SPARK=flat(0xffffff);
+function eyes(head,x,y,z,r,iris){for(const d of[-1,1]){const e=group(head,[d*x,y,z]);ball(r,WHITE,[0,0,0],e,true,[1,1.1,.6]);ball(r*.68,flat(iris),[-d*.012,0,r*.45],e,false,[1,1.1,.5]);ball(r*.4,EYE,[-d*.012,0,r*.72],e,false,[1,1.1,.5]);ball(r*.19,SPARK,[r*.24,r*.3,r*.95],e,false);ball(r*.09,SPARK,[-r*.25,-r*.2,r*.93],e,false)}}
+function chef(st,{fur,coat,apron,kind}){const g=group(st,[0,0,-.35]),f=toon(fur),c=toon(coat),ap=toon(apron);
+ const up=group(g);
+ ball(.9,c,[0,.7,0],up,true,[1.05,1.2,.8]);box(.95,1.1,.1,ap,[0,.55,.72],up);
+ for(const y of[1.3,1.0])ball(.06,toon(0x55505a),[.25,y,.79],up,false);
+ const scarf=toon(0xd83a35);ball(.2,scarf,[0,1.55,.62],up,true,[1.6,.7,.7]);cone(.16,.34,scarf,[0,1.33,.72],up).rotation.z=Math.PI;
+ const head=group(up,[0,2.32,.1]);
+ let open;
+ const mouth=(y,z)=>{const s=mesh(new T.TorusGeometry(.17,.035,8,24,Math.PI),flat(0x4a1420),[0,y,z],head,false);s.rotation.z=Math.PI;open=ball(.14,flat(0x8a2030),[0,y-.09,z-.04],head,false,[1.3,.9,.5]);ball(.08,flat(0xff7a86),[0,y-.15,z+.01],head,false,[1.3,.6,.4])};
+ if(kind==='bear'){ball(.92,f,[0,0,0],head,true,[1.08,.98,.92]);for(const d of[-1,1]){ball(.33,f,[d*.82,.62,0],head);ball(.17,toon(0xf0b088),[d*.82,.62,.27],head,false,[1,1,.4])}
+  ball(.47,toon(0xf2cfa0),[0,-.3,.66],head,true,[1.15,.85,.75]);ball(.15,toon(0x2a1410),[0,-.08,1.03],head,false,[1.3,.9,.8]);eyes(head,.36,.2,.8,.19,0x6a3a18);mouth(-.34,1.03)}
+ if(kind==='fox'){ball(.86,f,[0,0,0],head,true,[1.06,.95,.9]);for(const d of[-1,1]){const e=cone(.34,.85,f,[d*.66,.82,0],head);e.rotation.z=-d*.5;const i=cone(.17,.5,toon(0xffe0d0),[d*.66,.8,.22],head,false);i.rotation.z=-d*.5;
+   ball(.42,toon(0xfff6ea),[d*.43,-.3,.52],head,false,[1.15,.72,.75]);const tip=cone(.2,.55,toon(0xfff6ea),[d*.92,-.34,.2],head);tip.rotation.z=-d*1.9}
+  const sn=cone(.34,.55,toon(0xfff6ea),[0,-.25,.95],head);sn.rotation.x=Math.PI/2;ball(.12,toon(0x2a1410),[0,-.19,1.24],head,false);eyes(head,.34,.17,.73,.2,0x2f8a55);mouth(-.45,1.02)}
+ if(kind==='panda'){const dk=toon(0x26222c);ball(.92,f,[0,0,0],head,true,[1.08,.98,.92]);for(const d of[-1,1]){ball(.34,dk,[d*.8,.66,0],head);const p=ball(.3,dk,[d*.37,.1,.72],head,false,[1,1.25,.55]);p.rotation.z=d*.55}
+  ball(.36,toon(0xffffff),[0,-.34,.7],head,false,[1.2,.8,.7]);ball(.14,dk,[0,-.19,1.0],head,false,[1.4,.9,.8]);eyes(head,.35,.14,.88,.17,0x5a3418);mouth(-.42,.97)}
+ if(kind==='owl'){ball(.94,f,[0,0,0],head,true,[1.08,1,.9]);const face=toon(0xfbe6c4);for(const d of[-1,1]){ball(.5,face,[d*.34,.08,.52],head,false,[1,1.05,.75]);const e=cone(.24,.6,f,[d*.68,.82,0],head);e.rotation.z=-d*.7}
+  eyes(head,.36,.12,.86,.27,0xe89a20);const b=cone(.16,.36,toon(0xf2a12c),[0,-.22,1.02],head);b.rotation.x=2.6;open=ball(.1,flat(0x8a2030),[0,-.44,.9],head,false,[1,1,.5]);
+  for(let i=0;i<9;i++)ball(.1,face,[(i%3-1)*.28,.25+Math.floor(i/3)*.26,.78],up,false,[1,.7,.3])}
+ for(const d of[-1,1])ball(.13,toon(0xff8f86),[d*.62,-.2,kind==='owl'?.86:.7],head,false,[1.2,.7,.4]);
+ hat(head);
+ const arms=[-1,1].map(d=>{const up1=limb(up,.22,c),paw=limb(up,kind==='owl'?.17:.2,kind==='panda'?toon(0x26222c):f),sh=V(d*.78,1.25,.15);
+  return{d,set(h){const el=sh.clone().lerp(h,.55);el.x+=d*.42;el.y-=.2;up1(sh,el);paw(el,h)}}});
+ return{g,up,head,open,arm:(i,x,y,z)=>arms[i].set(V(x,y,z+.35))}}
+
+/* ---------- Bruno: pancakes ---------- */
+const X=[0,30,60,90];
+const k0=kitchen(X[0],0x3f8f8a,0xf6e3c0),bruno=chef(k0,{fur:0xa9672f,coat:0xfdfaf2,apron:0x3f6fd0,kind:'bear'});
+const cake0=toon(0xe9a94a),crust=toon(0xc4752a),syrup=toon(0x9a3c0c,{emissive:0x3a1400});
+const plate=(par,r,p)=>cyl(r,r*.8,.09,toon(0xffffff,{emissive:0x333333}),p,par);
+const stack=group(k0,[.5,0,1.45]);plate(stack,.82,[0,.06,0]);
+for(let i=0;i<6;i++){const y=.18+i*.14;cyl(.6,.6,.13,i%2?cake0:toon(0xf2bc5c),[R(-.04,.04),y,R(-.04,.04)],stack);}
+cyl(.46,.5,.05,syrup,[0,.99,0],stack,false);for(const[a,l]of[[.3,.45],[1.3,.25],[-.7,.6],[-1.5,.3]]){const x=Math.sin(a)*.6,z=Math.cos(a)*.6;tube(stack,[[x*.6,1.0,z*.6],[x,.98,z],[x*1.04,.95-l,z*1.04]],.05,syrup);ball(.075,syrup,[x*1.04,.93-l,z*1.04],stack,false)}
+box(.3,.14,.26,toon(0xffe27a,{emissive:0x554400}),[0,1.07,0],stack).rotation.y=.5;
+for(const[x,y,z]of[[-.35,1.06,.2],[.3,1.06,.25],[.7,.2,.35],[-.68,.2,.4]])ball(.11,toon(0x4a4fc0),[x,y,z],stack);
+for(const[x,z]of[[.28,-.15],[-.25,-.2]]){const s=cone(.13,.24,toon(0xe02a3c),[x,1.13,z],stack);s.rotation.z=Math.PI;cone(.09,.07,toon(0x3a9a44),[x,1.27,z],stack,false)}
+const pan=group(k0);const pbody=cyl(.55,.46,.15,toon(0x3c3a46),[0,0,0],pan);cyl(.47,.47,.02,toon(0x6a6676),[0,.08,0],pan,false);const handle=limb(pan,.07,toon(0x2a2226));handle(V(-.5,0,0),V(-1.0,.02,.05));
+const flip=group(k0);cyl(.4,.4,.1,cake0,[0,0,0],flip);cyl(.3,.3,.02,crust,[0,.06,0],flip,false);cyl(.3,.3,.02,crust,[0,-.06,0],flip,false);
+function doBruno(t){const c=(t*.75)%1,air=c<.7?c/.7:0,toss=c<.7?0:Math.sin((c-.7)/.3*Math.PI);
+ const py=1.05+(c<.12?Math.sin(c/.12*Math.PI)*.18:0);pan.position.set(-.85,py,1.05);pan.rotation.z=c<.12?.2*Math.sin(c/.12*Math.PI):0;
+ flip.position.set(-.85,py+.14+Math.sin(air*Math.PI)*2.0,1.05);flip.rotation.set(air*Math.PI*4,0,0);
+ bruno.arm(0,-1.75,py,.75);bruno.arm(1,1.2,1.3+Math.sin(t*3)*.12,.45);bruno.up.position.y=Math.sin(t*4.7)*.04;bruno.head.rotation.set(-Math.sin(air*Math.PI)*.18,0,Math.sin(t*2)*.04);bruno.open.visible=air>0}
+
+/* ---------- Rosie: apple pie ---------- */
+const k1=kitchen(X[1],0xd8694a,0xffe0bd),rosie=chef(k1,{fur:0xf57a22,coat:0x3fa89a,apron:0xfdf3e0,kind:'fox'});
+const oven=group(k1,[-1.55,0,-1.1]);const brick=toon(0xb5503a);
+ball(1.25,brick,[0,.55,0],oven,true,[1,1.15,.8]);ball(.72,flat(0x2a0c06),[.12,.6,.85],oven,false,[1,.95,.3]);ball(.55,flat(0xff7a1a),[.12,.42,.98],oven,false,[1,.6,.25]);ball(.32,flat(0xffd04a),[.12,.34,1.06],oven,false,[1,.6,.2]);
+const fire=sprite(0xff8a20,2.2,oven,.8,true);fire.position.set(.12,.5,1.2);cyl(.22,.28,.8,brick,[-.2,2.1,0],oven);
+const pizza=group(k1);const peel=box(.3,.07,1.5,toon(0xc99a5a),[-.9,-.08,-.1],pizza);peel.rotation.y=1.25;cyl(.95,.95,.06,toon(0xd9a866),[0,-.04,0],pizza);
+cyl(.9,.66,.34,toon(0xc9d2dc),[0,.06,0],pizza);cyl(.84,.84,.06,toon(0xc8641c,{emissive:0x301000}),[0,.24,0],pizza,false);
+for(let i=0;i<16;i++)ball(R(.1,.15),toon(0xf0b040,{emissive:0x3a2000}),[R(-.55,.55),.24,R(-.55,.55)],pizza,false,[1,.6,1]);
+const bake=toon(0xe8a24a,{emissive:0x301800});for(const k of[-.5,-.17,.17,.5]){const L=2*Math.sqrt(.78*.78-k*k);box(.15,.07,L,bake,[k,.33,0],pizza);box(L,.07,.15,bake,[0,.37,k],pizza)}
+const rimP=mesh(new T.TorusGeometry(.86,.12,16,48),toon(0xd8862f),[0,.28,0],pizza);rimP.rotation.x=Math.PI/2;
+for(let i=0;i<28;i++){const a=i/28*6.283;ball(.1,bake,[Math.sin(a)*.87,.34,Math.cos(a)*.87],pizza,false)}
+function doRosie(u,t){const k=sm(0,.62,u);pizza.position.set(mix(-1.4,.05,k),mix(.65,.55,k)+Math.sin(k*Math.PI)*.45,mix(.0,1.6,k));pizza.rotation.set(mix(0,.42,k),t*.25,0);pizza.scale.setScalar(mix(.6,.92,k));
+ rosie.arm(0,mix(-1.5,-.95,k),mix(1.0,.8,k),mix(.1,1.0,k));rosie.arm(1,mix(-.4,1.0,k),mix(1.0,.8,k),mix(.2,1.0,k));rosie.head.rotation.set(.08*k,mix(-.5,0,k),Math.sin(t*2.6)*.05);rosie.up.position.y=Math.abs(Math.sin(t*4))*.05;rosie.open.visible=k>.8;fire.material.opacity=.65+.25*Math.sin(t*11)}
+
+/* ---------- Max: noodles ---------- */
+const k2=kitchen(X[2],0x6f9f4a,0xfff0c8),max=chef(k2,{fur:0xfaf7ee,coat:0xf0c24a,apron:0xc8402f,kind:'panda'});
+const dough=toon(0xffe9a6,{emissive:0x4a3a10});
+const noodles=[0,1,2,3,4,5].map(()=>{const m=mesh(new T.BufferGeometry(),dough,[0,0,0],k2,false);return m});
+const bowl=group(k2,[.0,.0,1.75]);{const pts=[[0,0],[.42,0],[.5,.1],[.78,.34],[.92,.66],[.86,.68],[.72,.42],[0,.3]].map(p=>new T.Vector2(...p));
+ mesh(new T.LatheGeometry(pts,48),toon(0xd8402f,{side:T.DoubleSide}),[0,0,0],bowl,false);const r=mesh(new T.TorusGeometry(.9,.045,10,48),toon(0xfdf3e0),[0,.67,0],bowl);r.rotation.x=Math.PI/2;
+ cyl(.83,.83,.04,toon(0xe8962c,{emissive:0x553000}),[0,.56,0],bowl,false);
+ for(let i=0;i<14;i++){const z=R(-.35,.35),x=R(-.3,.1);tube(bowl,[[x-.35,.58,z],[x-.1,.66,z+R(-.2,.2)],[x+.15,.62,z+R(-.2,.2)],[x+.4,.58,z]],.028,dough)}
+ for(const s of[-1,1]){const e=group(bowl,[.34+s*.14,.62,s*.26-.05]);ball(.21,toon(0xffffff,{emissive:0x444444}),[0,0,0],e,true,[1,.45,1.2]);ball(.11,toon(0xffb01c,{emissive:0x6a3a00}),[0,.08,0],e,false,[1,.45,1])}
+ for(let i=0;i<12;i++)ball(.05,toon(0x3fae46),[R(-.55,.2),.68,R(-.5,.5)],bowl,false,[1,.5,1]);box(.45,.55,.05,toon(0x1f4a30),[-.58,.82,-.3],bowl).rotation.set(-.2,.4,.15);
+ for(const s of[0,.14]){const c=limb(bowl,.033,toon(0x7a3f20));c(V(.35+s,.72,.35),V(1.25+s,1.05,-.1))}}
+function doMax(t){const beat=(t*.9)%1,w=.45+1.05*Math.sin(beat*Math.PI),y=1.5+.15*Math.sin(beat*Math.PI);
+ max.arm(0,-w-.1,y,.9);max.arm(1,w+.1,y,.9);
+ noodles.forEach((m,i)=>{const sag=.18+i*.08+(1-Math.sin(beat*Math.PI))*.3,z=.92+.28;m.geometry.dispose();
+  m.geometry=new T.TubeGeometry(new T.CatmullRomCurve3([V(-w,y-.35*0+(-.02*i),z-.35+i*.03),V(-w*.5,y-sag*.8,z-.3+i*.03),V(0,y-sag,z-.25+i*.03),V(w*.5,y-sag*.8,z-.3+i*.03),V(w,y-.02*i,z-.35+i*.03)]),32,.033,8)});
+ max.up.position.y=Math.sin(beat*Math.PI)*.08;max.head.rotation.z=Math.sin(t*2.8)*.06;max.open.visible=beat>.3&&beat<.7}
+
+/* ---------- Olive: chocolate cake ---------- */
+const k3=kitchen(X[3],0x6a55b0,0xf8d8e4),olive=chef(k3,{fur:0x8a5a3c,coat:0xe8709a,apron:0xfdf3e0,kind:'owl'});
+const choc=toon(0x5a2a14,{emissive:0x1c0a02}),glaze=toon(0x3a1608,{emissive:0x220a00}),cream=toon(0xfff0da,{emissive:0x332a20});
+const cake=group(k3,[0,0,1.65]);cyl(.5,.65,.22,toon(0xf2c24c),[0,.1,0],cake);cyl(1.0,1.0,.08,toon(0xfdf3e0),[0,.25,0],cake);
+cyl(.78,.78,.72,choc,[0,.66,0],cake);cyl(.79,.79,.09,cream,[0,.62,0],cake,false);cyl(.81,.81,.12,glaze,[0,1.04,0],cake);
+for(let i=0;i<18;i++){const a=i/18*6.283,l=[.34,.16,.26,.1,.42,.2][i%6],x=Math.sin(a)*.8,z=Math.cos(a)*.8;tube(cake,[[x,1.04,z],[x*1.005,1.04-l,z*1.005]],.06,glaze);ball(.068,glaze,[x,1.04-l,z],cake,false)}
+for(let i=0;i<9;i++){const a=i/9*6.283,x=Math.sin(a)*.57,z=Math.cos(a)*.57;ball(.11,cream,[x,1.14,z],cake,false,[1,.8,1]);const s=cone(.12,.22,toon(0xe02a3c),[x,1.3,z],cake);s.rotation.z=Math.PI}
+const cherry=group(k3);ball(.2,toon(0xd8102c,{emissive:0x400008}),[0,0,0],cherry);ball(.045,SPARK,[.07,.08,.16],cherry,false);tube(cherry,[[0,.18,0],[.05,.36,0],[.18,.45,0]],.022,toon(0x3a7a30));
+function doOlive(u,t){const k=sm(.25,.75,u),y=mix(1.8,1.4,k);cherry.position.set(mix(.9,0,sm(0,.3,u)),y,1.65);olive.arm(0,-1.2,.75,1.0);
+ olive.arm(1,cherry.position.x+.55+sm(.78,.95,u)*.6,y+.08+sm(.78,.95,u)*.2,1.25);olive.head.rotation.set(.12*sm(.1,.4,u)*(1-sm(.8,1,u)),0,Math.sin(t*2.4)*.09);olive.up.position.y=Math.sin(t*3.6)*.05;olive.open.visible=u>.78}
+
+/* steam and sparkles */
+const steam=[[0,.5,1.1,1.45],[1,.0,.6,1.6],[2,0,.8,1.75],[3,0,1.4,1.65]].flatMap(([s,x,y,z])=>[...Array(12)].map((_,i)=>({m:sprite(0xffffff,.4,[k0,k1,k2,k3][s],.3),s,x,y,z,i})));
+const glints=[...Array(24)].map((_,i)=>({m:sprite(0xfff4c0,.18,[k0,k1,k2,k3][i%4],1,true),x:R(-1.4,1.4),y:R(.2,3.6),p:R(0,6)}));
+function live(t){steam.forEach(({m,s,x,y,z,i})=>{const u=(t*.4+i/12)%1;m.visible=s!==3;m.position.set(x+Math.sin(u*7+i)*.18+(i%3-1)*.22,y+u*1.5,z);m.scale.setScalar(.22+u*.6);m.material.opacity=.32*Math.sin(Math.PI*u)});
+ glints.forEach(g=>{const a=Math.max(0,Math.sin(t*3+g.p));g.m.position.set(g.x,g.y,1.4);g.m.material.opacity=a**4})}
+
+/* ---------- words ---------- */
+const out=document.getElementById('out').getContext('2d'),TM=window.TM,N=6;
+const clean=s=>s.toLowerCase().replace(/[^a-z']/g,'');
+const S=[...Array(N)].map((_,i)=>TM.find(q=>q[3]===i)[0]);
+const w=(word,line)=>{const q=TM.find(q=>q[3]===line&&clean(q[2])===word);if(!q)throw new Error('no word '+word);return q[0]};
+const groups=[[]];for(const q of TM){let g=groups.at(-1);if(g.length&&('.!?,'.includes(g.at(-1)[2].slice(-1))||g.length===4||g.reduce((a,r)=>a+r[2].length,0)+q[2].length>17||g[0][3]!==q[3])){g=[];groups.push(g)}g.push(q)}
+const font=(s,f='Inter')=>out.font=`900 ${s}px ${f},"DejaVu Sans",sans-serif`;
+function text(words,x,y,size,cols,pop=1,f){out.save();font(size,f);let wd=out.measureText(words.join(' ')).width;if(wd>980){size*=980/wd;font(size,f);wd=980}
+ out.translate(x,y);out.scale(pop,pop);out.textBaseline='middle';out.lineJoin='round';let px=-wd/2;const sp=out.measureText(' ').width;
+ words.forEach((q,i)=>{out.lineWidth=size*.22;out.strokeStyle='#2a0e08';out.strokeText(q,px,0);out.fillStyle=cols[i]||'#fff';out.fillText(q,px,0);px+=out.measureText(q).width+sp});out.restore()}
+function card(name,dish,x,y,s=1,pop=1){out.save();out.translate(x,y);out.scale(pop*s,pop*s);font(76);const wd=Math.max(out.measureText(name).width,560)+90;
+ out.fillStyle='rgba(42,14,8,.88)';out.beginPath();out.roundRect(-wd/2,-88,wd,196,40);out.fill();out.strokeStyle='#ffd45c';out.lineWidth=8;out.stroke();
+ const g=out.createLinearGradient(0,-60,0,20);g.addColorStop(0,'#fff6c8');g.addColorStop(1,'#ffb52e');out.textAlign='center';out.textBaseline='middle';out.fillStyle=g;out.fillText(name,0,-24);font(52);out.fillStyle='#fff';out.fillText(dish,0,58);out.restore()}
+
+/* ---------- shots ---------- */
+const WHO=[['BRUNO','PANCAKES'],['ROSIE','APPLE PIE'],['MAX','NOODLE SOUP'],['OLIVE','CHOCOLATE CAKE']];
+function act(i,u,t){if(i===0)doBruno(t);if(i===1)doRosie(u,t);if(i===2)doMax(t);if(i===3)doOlive(u,t)}
+function view(i,push,side=0){const x=X[i];cam.position.set(x+side,3.6,mix(12.1,11,push));cam.lookAt(x,1.55,0);gl.render(scene,cam);return gl.domElement}
+function grid(t,u){ /* four chefs, each mid-action, split evenly */
+ [0,1,2,3].forEach(i=>{act(i,i===1?.9:.55,t+[.45,0,.35,0][i]);const x=(i%2)*540,y=Math.floor(i/2)*960;
+  cam.position.set(X[i],3.2,mix(9.6,9.2,u));cam.lookAt(X[i],1.55,0);gl.render(scene,cam);out.drawImage(gl.domElement,x,y,540,960)});
+ out.fillStyle='#ffd45c';out.fillRect(534,0,12,H);out.fillRect(0,954,W,12)}
+
+window.render=t=>{live(t);
+ let line=0;while(line<N-1&&t>=S[line+1]-.12)line++;
+ const a=line?S[line]-.12:0,b=line<N-1?S[line+1]-.12:window.D,u=Math.min(1,Math.max(0,(t-a)/(b-a)));
+ let shot=null;
+ if(line===0||line===5)grid(t,u);
+ else if(line<4){shot=line-1;act(shot,u,t);out.drawImage(view(shot,u,(line%2?1:-1)*(1-u)*.7),0,0)}
+ else{const o=w('olive',4)-.15;shot=3;act(3,sm(o,b,t),t);
+  if(t<o){act(3,0,t);cam.position.set(X[3],3.6,13);cam.lookAt(X[3],1.55,0);gl.render(scene,cam);out.drawImage(gl.domElement,0,0);
+   out.fillStyle='rgba(20,6,30,.93)';out.fillRect(0,0,W,H);text(['?'],540,800,520+30*Math.sin(t*9),['#ffd45c'])}
+  else out.drawImage(view(3,sm(o,b,t),-.6*(1-sm(o,b,t))),0,0)}
+ const g0=out.createRadialGradient(540,900,520,540,960,1300);g0.addColorStop(0,'rgba(0,0,0,0)');g0.addColorStop(1,'rgba(40,10,0,.45)');out.fillStyle=g0;out.fillRect(0,0,W,H);
+ if(line===0){text(['WHO','COOKS'],540,870,128,[],1);text(['FOR','YOU?'],540,1035,128,['#fff','#ffd45c'])}
+ if(line===5){WHO.forEach(([n],i)=>text([n],270+(i%2)*540,i<2?100:1110,82,['#ffd45c']));text(['COMMENT','WHO'],540,845,96,[]);if(t>=w('pick',5)-.6)text(['YOU','PICK!'],540,990,120,['#fff','#ffd45c'],1+.08*Math.abs(Math.sin(t*6)))}
+ if(line>0&&line<4){const[n,d]=WHO[shot];card('CHEF '+n,d,540,200,1,.6+.4*sm(a,a+.25,t))}
+ if(line===4){const o=w('olive',4)-.15;if(t<o)text(['NEW','CHEF!'],540,330,150,['#ffd45c','#ffd45c'],.8+.2*sm(a,a+.3,t));else{card('CHEF OLIVE','CHOCOLATE CAKE',540,200,1,.6+.4*sm(o,o+.25,t));text(['NEW!'],880,420,90,['#ff6a8a'],1+.1*Math.sin(t*8))}}
+ let g=null;for(let i=0;i<groups.length;i++){const q=groups[i],n=groups[i+1];if(t>=q[0][0]-.05&&t<(n?n[0][0]-.05:q.at(-1)[1]+.4))g=q}
+ if(g&&line>0&&line<5)text(g.map(q=>q[2]),540,1500,96,g.map((q,i)=>t>=q[0]&&t<(g[i+1]?g[i+1][0]:1e9)?'#ffd45c':'#fff'),.92+.08*sm(0,.12,t-g[0][0]+.05));
+ return document.getElementById('out').toDataURL('image/jpeg',.93)};
+window.ready=true;
+</script>
