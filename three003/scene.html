@@ -58,8 +58,7 @@ function pose(p,t,{arm='down',face='smile',sit=false,frozen=false,look=0,bob=tru
   if(arm==='reach'){a.rotation.set(-1.35,0,-d*.15)}
   if(arm==='juggle'){a.rotation.set(-.8,0,d*.5);el.rotation.x=-1+Math.sin(tt*8+d*1.5)*.4}}
  for(const{th,kn}of p.legs){th.rotation.x=sit?-1.5:0;kn.rotation.x=sit?1.5:0}
- const blink=frozen?0:Math.max(0,1-Math.abs((tt+p.s)%3.3-.1)/.09),closed=face==='happy'?.12:1-blink*.9;
- for(const{e,p:pu}of p.eyes){e.scale.set(1,closed,1);if(face==='wide')e.scale.set(1.2,1.2,1);pu.position.x=look*.06}
+ for(const{e,p:pu}of p.eyes){e.scale.set(1,1,1);pu.position.x=look*.06}
  p.brows.forEach((b,i)=>{b.position.y=face==='wide'?.45:.34;b.rotation.z=face==='flat'?0:(i?-.08:.08)});
  p.smile.visible=face==='smile'||face==='flat';p.smile.rotation.z=face==='flat'?0:Math.PI;p.smile.scale.y=face==='flat'?.1:1;
  p.open.visible=face==='wide'||face==='happy';p.open.scale.set(face==='happy'?1.5:.8,face==='happy'?.9:1,.6);
@@ -132,8 +131,9 @@ const shots=[
    return[C(mix(15,13.5,u),2.6),[[you,'YOU','#ffd83d',3.7],[mom,'FROZEN','#bfeaff',3.75],[bro,'FROZEN','#bfeaff',3.75]]]}],
  [S[1],(t,u)=>{set(room,PURPLE);showClock(3.4,0,sm(0,.3,u)*1,1);return[C(mix(14,11.5,u),3,0,3),null,()=>big('1 MINUTE',610,130,'#ffd83d',1+.1*sm(0,.2,u))]}],
  [w('whole',1),(t,u)=>{set(park,NIGHT);at(you,-.3,.5);pose(you,t,{arm:'up',face:'wide'});hang.visible=true;at(mom,1.5,-1.6,-.4);pose(mom,t,{frozen:true,arm:'reach',face:'wide'});return[C(mix(12,15,u),3),[[mom,'FROZEN','#bfeaff',3.75]]]}],
- [S[2],(t,u)=>{set(room,WARM);table.visible=true;at(you,-.55,.4,.3);pose(you,t,{arm:'mouth',face:'happy'});return[C(mix(13,11,u),2.6,0,2.1)]}],
- [w('best',2),(t,u)=>{set(room,WARM);at(you,0,.5);pose(you,t,{arm:'lap',face:'happy'});conf.visible=true;return[C(mix(10,9,u),2.7,0,2.45)]}],
+ [S[2],(t,u)=>{set(room,WARM);table.visible=true;at(you,0,.4);const c=w('cookie',2),b1=c-.15,b2=c+.55;
+   const lift=sm(S[2]+.1,b1,t)*(1-.45*sm(b1+.15,b1+.4,t)*(1-sm(b2-.2,b2,t)))*(1-.45*sm(b2+.15,b2+.4,t));eat(t,[b1,b2],lift);return[C(mix(11,9,u),2.5,0,2.15)]}],
+ [w('best',2),(t,u)=>{set(room,WARM);at(you,0,.5);const c=w('cookie',2);eat(t,[c-.15,c+.55],.7);conf.visible=true;return[C(mix(10,9,u),2.6,0,2.3)]}],
  [S[3],(t,u)=>{set(room,PURPLE);const k=Math.min(2,Math.floor(u*3.4));showClock(4.1,k,[2,4,8][k]*1,.75);at(you,-1.05,.5,.25);at(bro,9,0);bro.g.visible=false;pose(you,t,{arm:'up',face:'happy'});
    return[C(14.5,2.8,0,2.7),null,()=>big(['2 MIN','4 MIN','8 MIN'][k],1290,170,'#ffd83d',1+.15*sm(0,.1,(u*3.4)%1))]}],
  [S[4],(t,u)=>{set(room,PURPLE);showClock(3.2,u*17,u*17*60,1);return[C(mix(12.5,11.5,u),3,0,3),null,()=>big('17 HOURS',610)]}],
@@ -162,8 +162,22 @@ const shots=[
  [S[13],(t,u)=>{set(room,WARM);at(bro,0,.8,0,Math.abs(Math.sin(t*8))*.5);bro.g.scale.setScalar(.9);pose(bro,t,{arm:'juggle',face:'happy'});juggle.forEach((b,i)=>{b.visible=true;const a=t*5+i*2.09;b.position.set(Math.cos(a)*1.15,2.8+Math.sin(a)*.8,1)});at(mom,-1.5,-1.3,.3);pose(mom,t,{frozen:true,arm:'reach',face:'wide'});return[C(mix(11,13,u),2.8,0,2.2)]}],
  [w('never',13),(t,u)=>{set(room,DUSK);showClock(4.2,0,59+u,.6);at(you,0,.8);pose(you,t,{arm:'mouth',face:'wide'});at(bro,1.4,-.4,-.4,Math.abs(Math.sin(t*9))*1.1);bro.g.rotation.z=Math.sin(t*5)*.3;pose(bro,t,{arm:'up',face:'happy'});return[C(mix(12,14.5,u),2.9,0,2.6)]}],
 ];
+const cookie=group();const bitten=[0,1,2].map(n=>{const g=group(cookie),R0=.34,bites=[[-.1,.34,.17],[.14,.29,.17]].slice(0,n);
+ const pts=[...Array(120)].map((_,i)=>{const a=i/120*6.283;let r=R0;while(r>.05&&bites.some(([x,y,b])=>Math.hypot(Math.cos(a)*r-x,Math.sin(a)*r-y)<b))r-=.005;return new T.Vector2(Math.cos(a)*r,Math.sin(a)*r)});
+ const geo=new T.ExtrudeGeometry(new T.Shape(pts),{depth:.1,bevelEnabled:false});const m=new T.Mesh(geo,toon(0xd99a52));g.add(m);g.add(new T.LineSegments(new T.EdgesGeometry(geo,30),new T.LineBasicMaterial({color:0x3a1c0c})));
+ for(const[x,y]of[[-.17,-.04],[.12,-.15],[0,.06],[.19,.04],[-.05,-.2]])ball(.045,toon(0x4a2410),[x,y,.11],g,false);return g});
+const crumbs=[...Array(14)].map(()=>{const c=ball(.03,toon(0xb9773a),[0,0,0],scene,false);c.userData=[R(-.35,.35),R(0,.5),R(1.2,2.4)];return c});
+/* bend an arm so the hand lands on a point */
+function reach(p,side,target){const A=p.arms[side<0?0:1],L1=.6,L2=.46;p.g.updateMatrixWorld(true);const to=p.up.worldToLocal(target.clone()).sub(A.a.position),d=Math.min(L1+L2-.001,Math.max(.2,to.length())),dir=to.clone().normalize();
+ const pole=V(side,-1,.2),axis=dir.clone().cross(pole).normalize(),up=dir.clone().applyAxisAngle(axis,Math.acos((L1*L1+d*d-L2*L2)/(2*L1*d))),down=V(0,-1,0);
+ A.a.quaternion.setFromUnitVectors(down,up);const fore=dir.multiplyScalar(d).addScaledVector(up,-L1).normalize();A.el.quaternion.setFromUnitVectors(down,fore.applyQuaternion(A.a.quaternion.clone().invert()))}
+function eat(t,bitesAt,lift){const n=bitesAt.filter(b=>t>=b).length;cookie.visible=true;bitten.forEach((g,i)=>g.visible=i===n);
+ const mouth=V(0,2.17,1.3),low=V(.55,1.55,1.0);cookie.position.lerpVectors(low,mouth,lift);
+ pose(you,t,{arm:'down',face:n?'happy':'smile'});reach(you,1,cookie.position.clone().add(V(.3,-.12,-.05)));
+ if(n){you.open.visible=true;you.open.scale.set(1.2,.35+.75*Math.abs(Math.sin(t*11)),.6)}
+ const last=bitesAt[n-1];if(n)crumbs.forEach(c=>{const[x,y,v]=c.userData,a=t-last;c.visible=a<.8;c.position.set(x*(.4+a),2.2-y*.3-v*a*a*2,1.15)})}
 const ball_=ball(.14,toon(0xff6a7a),[0,2.32,1.28],scene,false);
-const hidden=[room,park,table,bench,fence,drums,prints,clock,calendar,boards,hang,conf,hammer,ball_,...juggle,...all.map(p=>p.g)];
+const hidden=[room,park,table,bench,fence,drums,prints,clock,calendar,boards,hang,conf,hammer,ball_,...juggle,cookie,...crumbs,...all.map(p=>p.g)];
 
 window.render=t=>{
  hidden.forEach(o=>o.visible=false);all.forEach(p=>{p.g.scale.setScalar(p.s);p.g.rotation.z=0});
