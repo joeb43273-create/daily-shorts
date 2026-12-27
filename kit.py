@@ -2,7 +2,7 @@
 import json, os, re, subprocess, sys
 import cairocffi as c, numpy as np, soundfile as sf
 ROOT = os.path.dirname(os.path.abspath(__file__))
-W, H, FPS, EMOTION = 1080, 1920, 30, .7  # EMOTION: .5 is neutral, above .8 it starts slurring words
+W, H, FPS, EMOTION = 1080, 1920, 30, .45  # EMOTION: .5 is neutral, above .8 it starts slurring words
 
 def ease(x): x = min(1, max(0, x)); return x*x*(3-2*x)
 def on(t, start, d=.5): return ease((t-start)/d)
@@ -54,6 +54,7 @@ def record(text, tts=[]):
     loud = np.flatnonzero(np.abs(a) > .01); cuts = np.flatnonzero(np.diff(loud) > .45*sr)
     for i in cuts[::-1]: a = np.delete(a, slice(loud[i]+int(.2*sr), loud[i+1]-int(.2*sr)))  # shorten long silences so it keeps moving
     loud = np.flatnonzero(np.abs(a) > .01); a = a[max(0, loud[0]-int(.03*sr)):loud[-1]+int(.08*sr)]
+    a = librosa.resample(a, orig_sr=round(sr*1.03), target_sr=sr)  # owner: quicker talking, a touch higher
     f0, voiced, _ = librosa.pyin(a, fmin=60, fmax=350, sr=sr)
     return a, sr, float(np.median(f0[voiced]))
 
