@@ -25,3 +25,26 @@ Limits: no video would play, so hooks, pacing and structure are design suggestio
 ## Rules that matter
 - Monetization (support.google.com/youtube/answer/1311392): no templated storylines or mass-produced sameness. Vary format, plot and outcome.
 - Made for kids (support.google.com/youtube/answer/9528076): cartoons, simple games and stories count toward it. Use adult-friendly humor and topics, no nursery tone.
+
+# Animated and AI-made Shorts (2026-12-26, single still frames only; no video played)
+
+| Video (youtube.com/shorts/ID) | Format | Views |
+|---|---|---|
+| 5nv926JJfa4 Wheel Never Invented | 3D what-if | 16M |
+| 8dVnQmDvIfI Asteroid Hit A Jello Ocean | 3D what-if | 12M |
+| vb-SPn8-CEo Flamingo eats blueberries? (WhyIn3d) | 3D what-if fact | 2.9M |
+| 5WYT9KZ86QI (ai.fruits) | fruit drama | 1.1M |
+| jg8m_CVpFtw sad story, hidden fruit | fruit drama | 739K |
+| JxzxDak-TKo They Bullied Her | fruit drama | 693K |
+| RD5NfoVXahE Fox the Ramen Chef / mbdtvL9EYHs Chefs Cooking Time | animal chef | under 2K |
+| E3cZP5NTILE Cook or Wash Up, Forever? | would-you-rather | 1.1K |
+
+No "Who cooks for you?" pick-one video was found: untested idea.
+
+## Style sheets (copy the look and structure; never a video's characters, script or jokes)
+- **Fruit drama**: fruit head with leaf/stem on a slim human body in modern clothes, big lashed eyes, very expressive mouth, big tears. Living room, classroom, neon street; warm light, soft background. Two-shot, then extreme face close-up. Captions lower third: one word at a time, bold yellow italic caps, black outline.
+- **Animal chef**: big head and eyes, chef hat/apron, waist-up behind a counter, camera slightly high, food large in front, steam, warm wood kitchen, golden light. Name card per chef (centered, gradient serif).
+- **What-if / facts**: title is a "What if / Why" question, tight shots, new picture every sentence, white rounded bold captions with black outline, 2-3 words, lower third.
+- **Inside-the-body story**: flat fills, thick dark outlines, tiny mascot vs angry blob, red gradient, stacked pill banners on top, tilted stamp, big white caps below.
+- **Would-you-rather / pick-one**: glossy saturated toys, big 2-line outlined caps on top, choices labeled A-D, ask for a comment.
+- **Talking food**: cute food with face and limbs on a kitchen table, still camera, one handwritten word at a time.
