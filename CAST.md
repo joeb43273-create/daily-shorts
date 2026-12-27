@@ -1,0 +1,13 @@
+# Recurring cast (drawing code in cast.py; approved by the owner "for now" on 2026-12-26)
+
+Characters only. Dishes, plots and scripts from the unposted previews must not be treated as a pattern to repeat.
+
+| Name | Draw with | Look and personality |
+|---|---|---|
+| Chef Bruno | `bear(x,t,mouth)` | Brown bear, white coat. Warm and hearty. |
+| Chef Rosie | `fox(x,t,mouth)` | Orange fox, teal coat. Sweet and quick. |
+| Chef Max | `panda(x,t,mouth)` | Panda, yellow coat. Calm. |
+| Penny | `person(x,(.93,.14,.22),(.45,.35,.75),t,'berry',mood,mouth,look,tear)` | Strawberry, purple top. Hard-working baker. |
+| Lily | `person(x,(1,.82,.12),(.15,.55,.6),t,'lemon',mood,mouth,look)` | Lemon, teal top. Penny's friend and rival. |
+
+Chefs are centred on x=540 with the head near y=710. `person` is drawn with the head at the origin. mood: happy, sad, proud.
