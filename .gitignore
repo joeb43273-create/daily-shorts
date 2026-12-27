@@ -11,3 +11,11 @@ voices.npz
 *.wav.json
 *.png
 __pycache__/
+*-sheet.png
+*.wav
+*.wav.json
+__pycache__/
+env/
+ears/
+videos/preview_*
+videos/stick_example.mp4

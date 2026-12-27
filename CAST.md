@@ -11,3 +11,10 @@ Characters only. Dishes, plots and scripts from the unposted previews must not b
 | Lily | `person(x,(1,.82,.12),(.15,.55,.6),t,'lemon',mood,mouth,look)` | Lemon, teal top. Penny's friend and rival. |
 
 Chefs are centred on x=540 with the head near y=710. `person` is drawn with the head at the origin. mood: happy, sad, proud.
+
+## Stick figures (drawn by `figure` in stick.py)
+
+| Name | Look |
+|---|---|
+| Teal | Teal, round head, one antenna. `who="teal"` |
+| Pink | Pink, round head, ponytail. `who="pink"` |

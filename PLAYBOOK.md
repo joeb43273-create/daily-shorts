@@ -1,6 +1,6 @@
-# Daily Short: how each episode is made
+# Daily Shorts: how each episode is made (two a day: 10:00 AM and 4:00 PM Pacific)
 
-Channel: AimedLiving. Illustrated animation, Default Male Voice, 20-45 seconds, for a general audience.
+Channel: AimedLiving. Illustrated animation, 15-45 seconds (Default Male Voice; the stick figure format has no narrator), for a general audience.
 
 ## Formats (variety, not a fixed cycle; read RESEARCH.md first)
 
@@ -14,6 +14,7 @@ Already promised to the owner: chefs on 2026-12-28, fruit story on 2026-12-29. A
 - **Picture riddle**: emoji-style clues for foods, places or idioms (draw them; no movies or brands).
 - **Spot the fake / odd one out**: "One of these is lying", then reveal why.
 - **Tiny crew**: little workers clean up or fix something (a fridge, a phone, a body). Facts must be sourced; no health advice.
+- **Stick figures** (owner approved 2026-12-26, "that's actually really good"): no narrator. Copy the technique of `episodes/stick_example.py` using `stick.py` (poses, rig, sounds, `render`), but write a new story, set and gags every time; never reuse the pizza story. Cast in CAST.md; new figures are welcome if they look original. Never copy another creator's characters (no Alan Becker colour cast or ringed head), worlds (no Minecraft) or stories. Style: fixed camera, one detailed stage with the floor low, smooth bent limbs, posture shows mood, an empty beat before a gag, the action in a few frames with fading smear copies, shake and impact star, a held reaction, a loopable or "THE END?" finish. Short title box only, no captions. Checks, instead of narration: look at `sheet` stills at every story beat, then at frame strips of the fastest actions (ffmpeg tile), and fix anything floating, clipped, hidden or confusing before rendering the final. New poses go in stick.py.
 - **Mini story**: a character mid-trouble, one twist, 25-35s.
 - **Visual gag**: setup, escalation, twist, few words.
 - **Visual puzzle**: show it, pause, solve.
@@ -37,7 +38,7 @@ Every video is new: a new topic, story or set of dishes, and a new title. Check 
    Write it the way a funny, curious friend talks: contractions, reactions ("Oh, and its blood?"), varied sentence length, some "!" and "?". Spell out numbers. Each line is recorded separately with Chatterbox in the **Default Male Voice** (`default_male_voice.flac`, EMOTION .7 in kit.py). The owner approved it on 2026-12-26 for all future videos; never change it unless the owner asks.
    Every take is checked twice: a word recognizer (are the words right?) and a sound recognizer (are the key words pronounced right?). Rejected takes are normal. If a line never passes, reword it and run again.
    List the key words in `run(..., keys)`: the topic, every animal, name, number and science term.
-   Never loosen or skip the check, and never publish a video that didn't print "narration verified". Missing a day is better than posting a bad one.
+   Never loosen or skip the check, and never publish a narrated video that didn't print "narration verified". Missing a slot is better than posting a bad one.
 5. Copy the shape of `episodes/001_octopus.py` into a new `episodes/NNN_name.py`: LINES, `draw(x, t, S, say)`, `run(name, LINES, draw, keys)`.
    Draw new artwork, setting, colors and motion for this episode (recurring characters keep their look). Never reskin an old episode: YouTube does not pay for templated videos.
    No known characters, logos, or copied artwork. Keep important art above y=1400; captions sit at y=1500.
@@ -45,10 +46,12 @@ Every video is new: a new topic, story or set of dishes, and a new title. Check 
 7. Add a line to LOG.md (date, number, format, topic or dishes or plot, title, source links for facts). Commit and push to the default branch.
 8. Buffer: upload_asset with url `https://raw.githubusercontent.com/joeb43273-create/daily-shorts/<commit sha>/videos/NNN_name.mp4`, wait until ready.
 9. The owner approved fully automatic posting on 2026-12-26: do not ask before scheduling a video that passed every check.
-   First check list_posts: only one post per day. If today already has one (any status), stop without making a video.
-   create_post on the YouTube channel (Buffer shows it as "Terrell Childs"; it is @AimedLiving): schedulingType automatic, mode customScheduled at 12:00 PM America/Los_Angeles today, type short, category 27 (Education), public, not made for kids.
+   First check list_posts: at most two posts a day, one in the 10:00 AM slot and one in the 4:00 PM slot (America/Los_Angeles). Make a video only for each slot with no post today (any status) whose time is still ahead. If both are filled, stop. The two videos of a day use different formats; finish and schedule the 10:00 one before starting the 4:00 one, so a failure costs only one.
+   create_post on the YouTube channel (Buffer shows it as "Terrell Childs"; it is @AimedLiving): schedulingType automatic, mode customScheduled at the slot time America/Los_Angeles today, type short, category 27 (Education), public, not made for kids.
    isAiGenerated: true, always: the narrator is a copy of a real person's voice, which YouTube requires creators to disclose.
    Keep the tone for all ages, not aimed mainly at children: no nursery style, no "hey kids".
 
 
 Default Male Voice (`default_male_voice.flac`): "Greggy", Unmute Voice Donation Project, CC0, huggingface.co/kyutai/tts-voices.
+
+Studying reference videos: only when the owner asks in a chat. What worked was the built-in browser in the owner's desktop app, signed out, stepping through the video frame by frame (the cloud browser showed "Video unavailable").
