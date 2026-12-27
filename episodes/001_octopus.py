@@ -6,8 +6,8 @@ LINES=["So here's something weird. An octopus has three hearts.",
 "Two of them just push blood through the gills.",
 "The third one pumps it around the rest of the body.",
 "But the moment an octopus starts swimming, that third heart just stops!",
-"So swimming wears it out, fast. That's why it would much rather crawl.",
-"Oh, and its blood? It's blue! Because it carries oxygen with copper, instead of iron."]
+"So swimming wears it out, fast. Most of the time, they would rather crawl.",
+"And here's the best part. Octopus blood is blue! It carries oxygen with copper, instead of iron."]
 random.seed(4); BUB=[(random.random()*W,random.random()*H,random.uniform(4,15),random.uniform(50,130)) for _ in range(34)]
 bg=c.ImageSurface(c.FORMAT_RGB24,W,H); x=c.Context(bg)
 g=c.LinearGradient(0,0,0,H)
@@ -22,9 +22,9 @@ def arm(i,t,sw,cr):
     f=(i-3.5)/3.5; pts=[]
     for j in range(31):
         u=j/30; wv=math.sin(t*2.6+i*1.3-u*5)
-        ax=f*150+f*330*u**.8+wv*48*u; ay=150+330*u-140*abs(f)*u*u+math.cos(t*2+i)*18*u
+        ax=f*150+f*285*u**.8+wv*48*u; ay=150+330*u-140*abs(f)*u*u+math.cos(t*2+i)*18*u
         bx=f*120+f*20*u+math.sin(t*7-u*4)*30*u; by=150+530*u
-        gx=f*150+f*380*u+math.sin(t*4+i*2)*40*u; gy=150+230*min(1,u*1.5)-55*max(0,math.sin(t*4+i*2))*u
+        gx=f*150+f*290*u+math.sin(t*4+i*2)*40*u; gy=150+230*min(1,u*1.5)-55*max(0,math.sin(t*4+i*2))*u
         px,py=ax+(bx-ax)*sw,ay+(by-ay)*sw; pts.append((px+(gx-px)*cr,py+(gy-py)*cr))
     return pts
 def layout(t,S):
@@ -40,7 +40,7 @@ def draw(x,t,S,say):
         for q in range(0,W+1,40): x.line_to(q,sy+30+math.sin(q/130+t*1.2)*14)
         x.line_to(W,H); x.line_to(0,H); x.close_path(); x.set_source_rgb(.62,.50,.36); x.fill()
     bl=on(t,say('blue')-.1,.5); body=mix(CORAL,(.80,.62,.70),bl); dk=mix(DARK,(.62,.45,.58),bl)
-    x.save(); x.translate(540+math.sin(t*1.1)*18+cr*math.sin((t-S[4])*1.1)*110, 800+math.sin(t*1.7)*16-sw*(110+45*math.sin(t*7))+cr*70); x.rotate(sw*.16)
+    x.save(); x.translate(540+math.sin(t*1.1)*18+cr*math.sin((t-S[4])*1.1)*50, 800+math.sin(t*1.7)*16-sw*(110+45*math.sin(t*7))+cr*70); x.rotate(sw*.16)
     x.set_line_cap(c.LINE_CAP_ROUND)
     arms=[arm(i,t,sw,cr) for i in range(8)]
     for i in (0,7,2,5,1,6,3,4):

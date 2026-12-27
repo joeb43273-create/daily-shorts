@@ -2,7 +2,7 @@
 import json, os, re, subprocess, sys
 import cairocffi as c, numpy as np, soundfile as sf
 ROOT = os.path.dirname(os.path.abspath(__file__))
-W, H, FPS, VOICE = 1080, 1920, 30, int(os.environ.get('VOICE', 5))  # voice 5-9 are male
+W, H, FPS, VOICE = 1080, 1920, 30, int(os.environ.get('VOICE', 7))  # voice 5-9 are male
 
 def ease(x): x = min(1, max(0, x)); return x*x*(3-2*x)
 def on(t, start, d=.5): return ease((t-start)/d)
@@ -23,22 +23,48 @@ def align(wav, words):
     assert len(seg) == len(words), (len(seg), len(words))
     return seg
 
-def narrate(lines, wav):
-    """Speak the whole script in one take, so it flows; return [(start, end, word, line number)] and total seconds."""
+def letters(text):
+    """Text as bare letters, so spelling of numbers, spacing and apostrophes don't count as mistakes."""
+    from num2words import num2words
+    return re.sub('[^a-z]', '', re.sub(r'\d[\d,]*', lambda m: num2words(int(m[0].replace(',', ''))), text.lower()))
+
+def hear(wav, _ears=[]):
+    """What a separate speech recognizer hears, and its least certain word."""
     import sherpa_onnx as so
-    v = f'{ROOT}/voice/'
+    if not _ears:
+        e = f'{ROOT}/ears/'
+        _ears.append(so.OfflineRecognizer.from_transducer(encoder=e+'encoder.int8.onnx', decoder=e+'decoder.int8.onnx', joiner=e+'joiner.int8.onnx',
+            tokens=e+'tokens.txt', num_threads=2, model_type='nemo_transducer'))
+    pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', wav, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'])
+    st = _ears[0].create_stream(); st.accept_waveform(16000, np.frombuffer(pcm, np.float32)); _ears[0].decode_stream(st); r = st.result
+    return r.text, min((float(np.exp(p)) for t, p in zip(r.tokens, r.ys_log_probs) if re.search('[a-z]', t.lower())), default=0)
+
+def narrate(lines, wav):
+    """Record takes of the whole script until three are word-perfect, keep the clearest.
+    Returns [(start, end, word, line number)] and total seconds. Refuses to continue if no take is good."""
+    import sherpa_onnx as so
+    v, script = f'{ROOT}/voice3/', ' '.join(lines)
     tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(num_threads=2, supertonic=so.OfflineTtsSupertonicModelConfig(
         *[v+f for f in ('duration_predictor.int8.onnx', 'text_encoder.int8.onnx', 'vector_estimator.int8.onnx', 'vocoder.int8.onnx', 'tts.json', 'unicode_indexer.bin', 'voice.bin')]))))
-    g = so.GenerationConfig(); g.sid, g.speed, g.num_steps, g.extra = VOICE, 1.05, 16, {'lang': 'en'}
-    r = tts.generate(' '.join(lines), g); sr = r.sample_rate; a = np.array(r.samples, np.float32)
-    loud = np.flatnonzero(np.abs(a) > .01); a = a[loud[0]:loud[-1]]
-    cuts = np.flatnonzero(np.diff(loud) > .45*sr)  # shorten long silences so it keeps moving
-    for i in cuts[::-1]: p, q = loud[i]-loud[0], loud[i+1]-loud[0]; a = np.delete(a, slice(p+int(.2*sr), q-int(.2*sr)))
-    a = np.concatenate([np.zeros(int(.25*sr), np.float32), a, np.zeros(int(.9*sr), np.float32)]); sf.write(wav, a, sr)
-    words = [(w, i) for i, l in enumerate(lines) for w in l.split()]
-    tm = [(s, e, w, i) for (s, e), (w, i) in zip(align(wav, [w for w, _ in words]), words)]
-    for p, q in zip(tm, tm[1:]):  # a pause with no punctuation before it sounds robotic
-        if q[0]-p[1] > .2 and p[2][-1].isalpha(): print(f'WARNING {q[0]-p[1]:.2f}s pause between "{p[2]}" and "{q[2]}": reword that sentence')
+    words, good = [(w, i) for i, l in enumerate(lines) for w in l.split()], []
+    for take in range(10):
+        g = so.GenerationConfig(); g.sid, g.speed, g.num_steps, g.extra = VOICE, 1.05-.01*(take % 4), 32, {'lang': 'en'}
+        r = tts.generate(script, g); sr = r.sample_rate; a = np.array(r.samples, np.float32)
+        loud = np.flatnonzero(np.abs(a) > .01); a = a[loud[0]:loud[-1]]
+        cuts = np.flatnonzero(np.diff(loud) > .45*sr)  # shorten long silences so it keeps moving
+        for i in cuts[::-1]: p, q = loud[i]-loud[0], loud[i+1]-loud[0]; a = np.delete(a, slice(p+int(.2*sr), q-int(.2*sr)))
+        a = np.concatenate([np.zeros(int(.25*sr), np.float32), a, np.zeros(int(.9*sr), np.float32)]); sf.write(wav, a, sr)
+        heard, sure = hear(wav)
+        if letters(heard) != letters(script): print(f'take {take+1} rejected, heard: {heard}'); continue
+        if sure < .6: print(f'take {take+1} rejected, a word is unclear ({sure:.2f})'); continue
+        tm = [(s, e, w, i) for (s, e), (w, i) in zip(align(wav, [w for w, _ in words]), words)]
+        gap = [(p[2], q[2]) for p, q in zip(tm, tm[1:]) if p[2][-1].isalpha() and
+               np.convolve(np.abs(a[int(p[0]*sr):int((q[0]+q[1])/2*sr)]) < .01, np.ones(int(.17*sr)), 'valid').max(initial=0) >= int(.17*sr)]
+        if gap: print(f'take {take+1} rejected, pause inside a sentence near {gap}'); continue
+        print(f'take {take+1} good, clearest-word floor {sure:.2f}'); good.append((sure, a, tm))
+        if len(good) == 3: break
+    assert good, 'No take was good enough. Reword the lines named above; do not publish this one.'
+    _, a, tm = max(good, key=lambda q: q[0]); sf.write(wav, a, sr)
     return tm, len(a)/sr
 
 def captions(x, t, tm, y=1500):
@@ -84,4 +110,6 @@ def run(name, lines, draw):
     p.stdin.close(); assert p.wait() == 0
     got = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out]))
     assert abs(got-D) < .3 and got < 60, got
-    print(out, round(got, 1), 's')
+    heard, _ = hear(out)
+    assert letters(heard) == letters(' '.join(lines)), f'Finished video does not match the script, do not publish: {heard}'
+    print(out, round(got, 1), 's, narration verified')
