@@ -1,0 +1,144 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+const W=1080,H=1920,V=(x,y,z)=>new T.Vector3(x,y,z),sm=(a,b,t)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)},mix=(a,b,u)=>a+(b-a)*u;
+let seed=7;const R=(a=0,b=1)=>a+(b-a)*((seed=(seed*16807)%2147483647)/2147483647);
+const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});gl.setSize(W,H);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,W/H,.1,300);
+scene.fog=new T.FogExp2(0x0b5f86,.028);
+const sky=document.createElement('canvas');sky.width=8;sky.height=512;{const x=sky.getContext('2d'),g=x.createLinearGradient(0,0,0,512);
+[[0,'#7fe6f2'],[.25,'#2aa6c8'],[.55,'#0b5f86'],[1,'#06314f']].forEach(s=>g.addColorStop(...s));x.fillStyle=g;x.fillRect(0,0,8,512)}
+scene.background=new T.CanvasTexture(sky);scene.background.colorSpace=T.SRGBColorSpace;
+scene.add(new T.HemisphereLight(0xbff4ff,0x23405a,1.5));
+const sun=new T.DirectionalLight(0xfff1d6,2.1);sun.position.set(4,10,6);scene.add(sun);
+const rim=new T.DirectionalLight(0x5fe8ff,1.6);rim.position.set(-6,3,-6);scene.add(rim);
+
+const ramp=new T.DataTexture(new Uint8Array([90,90,90,255,165,165,165,255,235,235,235,255,255,255,255,255]),4,1);ramp.needsUpdate=true;
+const toon=(c,o={})=>new T.MeshToonMaterial({color:c,gradientMap:ramp,...o});
+const ink=w=>new T.ShaderMaterial({side:T.BackSide,uniforms:{w:{value:w}},
+ vertexShader:'uniform float w;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normalize(normal)*w,1.);}',
+ fragmentShader:'void main(){gl_FragColor=vec4(.16,.04,.09,1.);}'});
+const outline=(m,w=.035)=>(m.add(new T.Mesh(m.geometry,ink(w))),m);
+const ball=(r,mat,p,s)=>{const m=new T.Mesh(new T.SphereGeometry(r,48,32),mat);if(p)m.position.set(...p);if(s)m.scale.set(...s);return m};
+
+/* sea floor with moving caustics */
+const cc=document.createElement('canvas');cc.width=cc.height=256;const cx=cc.getContext('2d');
+const caus=new T.CanvasTexture(cc);caus.wrapS=caus.wrapT=T.RepeatWrapping;caus.repeat.set(14,14);
+const pts=[...Array(34)].map(()=>[R(0,256),R(0,256),R(0,6.3),R(6,16)]);
+function caustics(t){cx.fillStyle='#000';cx.fillRect(0,0,256,256);cx.strokeStyle='rgba(150,235,255,.55)';cx.lineWidth=3;
+ for(const [x,y,p,r] of pts)for(const dx of[-256,0,256])for(const dy of[-256,0,256]){cx.beginPath();cx.arc(x+dx+Math.sin(t*1.3+p)*9,y+dy+Math.cos(t*1.1+p)*9,r*1.6,0,7);cx.stroke()}caus.needsUpdate=true}
+const fg=new T.PlaneGeometry(160,160,120,120);fg.rotateX(-Math.PI/2);
+{const p=fg.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.5)*Math.cos(z*.37)*.35+Math.sin(z*1.7+x*.4)*.06)}fg.computeVertexNormals()}
+const floor=new T.Mesh(fg,toon(0xd9b47a,{emissive:0x6fbfd0,emissiveMap:caus,emissiveIntensity:.5}));floor.position.y=-3.6;scene.add(floor);
+const weeds=[];
+for(let i=0;i<90;i++){const x=R(-16,16),z=R(-34,4);if(Math.abs(x)<5.5&&z>-12)continue;
+ const k=R();
+ if(k<.34){const m=outline(new T.Mesh(new T.DodecahedronGeometry(R(.4,1.5),1),toon([0x5f6f8f,0x7a6a86,0x4d7b80][i%3])),.05);m.position.set(x,-3.6,z);m.scale.y=R(.5,.9);m.rotation.y=R(0,6);scene.add(m)}
+ else if(k<.64){const g=new T.Group(),col=toon([0xff5c8a,0xffa23e,0xb46cff,0xffd84d][i%4]);
+  for(let j=0;j<6;j++){const h=R(.6,1.9),m=outline(new T.Mesh(new T.CapsuleGeometry(R(.08,.17),h,6,12),col),.03);m.position.set(R(-.5,.5),h/2,R(-.4,.4));m.rotation.set(R(-.4,.4),0,R(-.5,.5));g.add(m)}
+  g.position.set(x,-3.7,z);scene.add(g)}
+ else{const g=new T.Group(),col=toon(i%2?0x2fbf71:0x1f9d8b),n=9,h=R(.35,.55);let par=g;
+  for(let j=0;j<n;j++){const s=new T.Group();s.position.y=j?h:0;const m=ball(.5,col,[0,h/2,0],[.36*(1-j/n*.7),h*1.3,.12]);s.add(m);par.add(s);par=s;weeds.push([s,i+j*.5])}
+  g.position.set(x,-3.7,z);scene.add(g)}}
+
+/* light shafts, snow, bubbles */
+const sc=document.createElement('canvas');sc.width=64;sc.height=256;{const x=sc.getContext('2d');for(let i=0;i<64;i++){const g=x.createLinearGradient(0,0,0,256);const a=Math.sin(i/63*Math.PI)**2*.5;g.addColorStop(0,`rgba(210,250,255,${a})`);g.addColorStop(1,'rgba(210,250,255,0)');x.fillStyle=g;x.fillRect(i,0,1,256)}}
+const shafts=[...Array(9)].map((_,i)=>{const m=new T.Mesh(new T.PlaneGeometry(R(1.2,3),24),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,opacity:.55}));
+ m.position.set(R(-12,12),5,R(-22,-5));m.rotation.z=.28;scene.add(m);return m});
+const dot=(r,g,b)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,`rgba(${r},${g},${b},1)`);gr.addColorStop(.35,`rgba(${r},${g},${b},.45)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);x.fillStyle=gr;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)};
+const sprite=(tex,s)=>{const m=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));m.scale.setScalar(s);return m};
+const snowT=dot(200,240,255),snow=[...Array(420)].map(()=>{const s=sprite(snowT,R(.04,.14));s.userData=[R(-14,14),R(0,14),R(-24,8),R(0,6.3)];scene.add(s);return s});
+const bm=new T.MeshPhongMaterial({color:0xcff8ff,transparent:true,opacity:.35,shininess:120,specular:0xffffff});
+const bubbles=[...Array(46)].map(()=>{const b=ball(R(.04,.17),bm);b.userData=[R(-8,8),R(0,14),R(-14,2),R(.7,1.8)];scene.add(b);return b});
+const trail=[...Array(70)].map(()=>{const b=ball(1,bm);b.userData=[R(),R(-1,1),R(-1,1),R(.05,.2)];scene.add(b);return b});
+
+/* the octopus */
+const octo=new T.Group(),body=new T.Group();scene.add(octo);octo.add(body);
+const skin=toon(0xff6f52),skin2=toon(0xd94a4a),pale=toon(0xffc2a8);
+const head=ball(1.45,skin,[0,1,0],[1,1.22,.95]);outline(head,.04);body.add(head);
+for(let i=0;i<14;i++){const a=R(-1.3,1.3),b=R(.35,1.2),n=V(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b));
+ const s=ball(R(.06,.14),skin2,[n.x*1.44,1+n.y*1.76,n.z*1.37],[1,1,.3]);s.lookAt(n.x*9,1+n.y*9,n.z*9);body.add(s)}
+const eyes=[-1,1].map(d=>{const e=new T.Group();e.position.set(d*.62,.45,1.22);
+ e.add(outline(ball(.4,toon(0xffffff,{emissive:0x555555}),null,[1,1.1,.75]),.035),ball(.22,new T.MeshBasicMaterial({color:0x1b1030}),[-d*.03,0,.24],[1,1.15,.6]),
+  ball(.075,new T.MeshBasicMaterial({color:0xffffff}),[.06,.1,.39]),ball(.035,new T.MeshBasicMaterial({color:0xffffff}),[-.1,-.08,.4]));body.add(e);return e});
+const mouth=new T.Mesh(new T.TorusGeometry(.19,.035,8,24,Math.PI),new T.MeshBasicMaterial({color:0x5a1228}));mouth.position.set(0,-.02,1.36);mouth.rotation.z=Math.PI;body.add(mouth);
+for(const d of[-1,1])body.add(ball(.17,toon(0xff9a9a),[d*1.02,.02,.94],[1.2,.7,.35]));
+const NS=30,NR=14;
+const tent=[...Array(8)].map((_,i)=>{const g=new T.BufferGeometry(),p=new Float32Array((NS+1)*(NR+1)*3),ix=[];
+ for(let s=0;s<NS;s++)for(let r=0;r<NR;r++){const a=s*(NR+1)+r,b=a+NR+1;ix.push(a,a+1,b,b,a+1,b+1)}
+ g.setIndex(ix);g.setAttribute('position',new T.BufferAttribute(p,3));
+ const a=(i+.5)/8*Math.PI*2,m=outline(new T.Mesh(g,i%2?skin2:skin),.035);m.frustumCulled=false;m.children[0].frustumCulled=false;octo.add(m);
+ const cups=[...Array(10)].map(()=>{const c=ball(.075,pale);octo.add(c);return c});
+ const glow=sprite(dot(255,90,120),.8);octo.add(glow);return{a,g,cups,glow,curve:null}});
+function tentacles(t,swim,flow,crawl=0){tent.forEach((q,i)=>{const{a}=q,d=V(Math.sin(a),0,Math.cos(a));
+ const P=[0,1,2,3,4].map(k=>{const u=k/4,w=Math.sin(t*(2.2+swim*5)-u*4+i*1.9)*u*(.5-swim*.3),
+  rest=V(d.x*(.7+u*2.5),-.1-Math.sin(u*2.2)*2.1+u*u*1.1,d.z*(.7+u*1.9)),
+  jet=V(d.x*(.7-u*.45),-.2-u*4.3,d.z*(.7-u*.45));
+  rest.lerp(jet,swim);rest.x+=d.z*w;rest.z-=d.x*w;rest.y+=w*.4+crawl*Math.max(0,Math.sin(t*7+i*2.4))*u*.8;return rest});
+ const c=q.curve=new T.CatmullRomCurve3(P),F=c.computeFrenetFrames(NS),p=q.g.attributes.position.array;let n=0;
+ for(let s=0;s<=NS;s++){const u=s/NS,o=c.getPointAt(u),r=mix(.4,.035,u**.8);
+  for(let k=0;k<=NR;k++){const th=k/NR*Math.PI*2,v=F.normals[s].clone().multiplyScalar(Math.cos(th)*r).addScaledVector(F.binormals[s],Math.sin(th)*r).add(o);p[n++]=v.x;p[n++]=v.y;p[n++]=v.z}}
+ q.g.attributes.position.needsUpdate=true;q.g.computeVertexNormals();
+ q.cups.forEach((cup,k)=>{const u=.14+k*.085,o=c.getPointAt(u),r=mix(.4,.035,u**.8);cup.position.set(o.x,o.y-r*.55,o.z).addScaledVector(d,r*.75);cup.scale.setScalar(1-u*.75)});
+ q.glow.visible=flow>0;q.glow.material.map=t>21?blueT:redT;q.glow.position.copy(c.getPointAt((t*.8+i*.13)%1)).addScaledVector(d,.3);q.glow.material.opacity=flow})}
+const hs=new T.Shape();hs.moveTo(0,-.55);hs.bezierCurveTo(-.95,.05,-.55,.8,0,.32);hs.bezierCurveTo(.55,.8,.95,.05,0,-.55);
+const hg=new T.ExtrudeGeometry(hs,{depth:.12,bevelEnabled:true,bevelSize:.07,bevelThickness:.09,bevelSegments:4,curveSegments:24});hg.center();hg.computeVertexNormals();
+const hearts=[[-.66,1.55,1.3],[0,2.15,1.2],[.66,1.55,1.3]].map((p,i)=>{const m=new T.Mesh(hg,toon(0xff1f4e,{emissive:0x80001c}));m.position.set(...p);m.rotation.set(i==1?-.45:-.2,(i-1)*.45,0);
+ m.add(new T.Mesh(hg,new T.MeshBasicMaterial({color:0xffffff,side:T.BackSide})));m.children[0].scale.set(1.13,1.13,1.1);
+ const g=sprite(dot(255,70,120),1.5);body.add(m,g);g.position.set(p[0],p[1],p[2]+.1);return[m,g]});
+const shadow=new T.Mesh(new T.CircleGeometry(2,40),new T.MeshBasicMaterial({color:0x07293f,transparent:true,opacity:.35,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
+
+const out=document.getElementById('out').getContext('2d');
+const CAP=[[0,'So here\'s something',1],[.96,'weird.',0],[1.52,'An octopus has three',3],[2.72,'hearts.',0],[3.52,'Two of them just',-1],[4.32,'push blood through',0],[5.2,'the gills.',1],
+ [6.24,'The third one pumps',1],[7.36,'it around the rest',1],[8.08,'of the body.',2],[8.96,'But the moment an',2],[9.84,'octopus starts',1],[10.72,'swimming,',0],[11.36,'that third heart',2],[12.56,'just stops.',1],[13.92,'So swimming wears',1],[14.88,'it out, fast.',2],[16.24,'Most of the time,',0],[17.2,'they would rather',2],[17.92,'crawl.',0],
+ [18.64,"And here's the",1],[19.2,'best part.',0],[20,'Octopus blood is',1],[21.52,'blue!',0],[22.16,'It carries oxygen',2],[23.28,'with copper,',1],[24,'instead of iron.',2]];
+const blueT=dot(60,170,255),redT=dot(255,90,120),pinkT=dot(255,70,120);
+const burst=[...Array(60)].map(()=>{const m=sprite(blueT,R(.2,.6));m.userData=V(R(-1,1),R(-.8,1),R(-.3,1)).normalize().multiplyScalar(R(2,4.5));scene.add(m);return m});
+function badge(label,fill,edge,ink2,cross){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=edge;x.beginPath();x.arc(128,128,126,0,7);x.fill();x.fillStyle=fill;x.beginPath();x.arc(128,128,104,0,7);x.fill();
+ x.fillStyle=ink2;x.font='900 120px Inter,"DejaVu Sans",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(label,128,134);
+ if(cross){x.strokeStyle='#ff2038';x.lineWidth=28;x.lineCap='round';x.beginPath();x.moveTo(40,40);x.lineTo(216,216);x.moveTo(216,40);x.lineTo(40,216);x.stroke()}
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=new T.Sprite(new T.SpriteMaterial({map:t,fog:false,depthTest:false}));scene.add(m);return m}
+const cu=badge('Cu','#e08a4e','#a9552a','#fff1e0'),fe=badge('Fe','#9aa3ad','#5d6670','#ffffff'),feX=badge('Fe','#9aa3ad','#5d6670','#ffffff',true);
+function text(s,y,size,hi,pop){out.save();out.translate(540,y);out.scale(pop,pop);out.font=`900 ${size}px Inter,"DejaVu Sans",sans-serif`;out.textBaseline='middle';out.lineJoin='round';
+ const w=s.split(' '),sp=out.measureText(' ').width;let x=-out.measureText(s).width/2;
+ w.forEach((q,i)=>{out.lineWidth=size*.22;out.strokeStyle='#0a1430';out.strokeText(q,x,0);out.fillStyle=i===hi?'#ffd83d':'#fff';out.fillText(q,x,0);x+=out.measureText(q).width+sp});out.restore()}
+
+window.render=t=>{seed=99;
+ const swim=sm(9.6,10.7,t)*(1-sm(13.5,15,t)),stop=sm(12.5,12.9,t)*(1-sm(14.8,15.8,t)),tired=sm(13.8,14.6,t)*(1-sm(16,16.6,t)),crawl=sm(15.9,16.6,t)*(1-sm(18.6,19.2,t)),blue=sm(21.45,21.9,t),land=sm(13.4,15.2,t),two=sm(3.4,4,t)*(1-sm(5.9,6.4,t)),third=sm(6.2,6.6,t)*(1-sm(8.9,9.5,t)),travel=Math.max(0,Math.min(t,13.4)-10);
+ const beat=(f,p=0)=>Math.max(0,Math.sin(t*f*6.283+p))**6;
+ octo.position.set(mix(travel*.75,-.6,sm(16.2,18.6,t))*(1-sm(18.6,20,t)),mix(travel*1.05,-1.35,land)+Math.sin(t*1.7)*.18*(1-land)+1.35*sm(19,20.3,t)+Math.abs(Math.sin(t*7))*.12*crawl-tired*(.15+Math.sin(t*9)*.06),mix(-travel*2.4,-6,sm(18.6,20,t)));
+ const pant=tired*Math.sin(t*9)*.05;body.scale.set(1-swim*.1*beat(1.6)+pant+tired*.06,1+swim*.16*beat(1.6)-pant-tired*.1,1-swim*.1*beat(1.6)+pant);
+ octo.rotation.set(-swim*.5,Math.sin(t*.8)*.12+sm(3.3,4.6,t)*.35-sm(5.9,6.9,t)*.35,-swim*.55+swim*Math.sin(t*1.4)*.08+crawl*Math.sin(t*3.5)*.09+tired*.12);
+ tentacles(t,swim,Math.max(third,blue),crawl);
+ const blink=Math.max(0,1-Math.abs((t+1.1)%3.1-.1)/.1);eyes.forEach(e=>{e.scale.set(1+blue*.1,(1+blue*.1)*(1-blink*.92)*(1-tired*.55),1)});
+ const sad=stop>.5||tired>.5;mouth.rotation.z=sad?0:Math.PI;mouth.position.y=sad?-.16:-.02;mouth.scale.setScalar(1+blue*.35);
+ hearts.forEach(([m,g],i)=>{const side=i!==1;let a=1,pulse=beat(1.5,i*.9);
+  if(side)a=mix(1,.45,third);else a=mix(1,.5,two);
+  const dead=!side?stop:0;
+  m.material.color.setHex(0xff1f4e).lerp(new T.Color(0x8f97a8),dead);m.material.emissive.setHex(0x80001c).multiplyScalar(a*(1-dead));m.material.color.lerp(new T.Color(0x1e8bff),blue);m.material.emissive.lerp(new T.Color(0x003f8f),blue);g.material.map=blue>.5?blueT:pinkT;
+  m.scale.setScalar(.46*(1+pulse*.25*(1-dead))*(.75+.25*a)*(side?1+two*.25:1+third*.45));g.material.opacity=(.25+pulse*.55)*a*(1-dead);g.scale.setScalar(1.2+pulse*.7+(side?two:third)*.8)});
+ shadow.position.set(octo.position.x,-3.2,octo.position.z);shadow.material.opacity=.35*(1-swim);
+ const bu=Math.max(0,t-21.5)/1.3;burst.forEach(m=>{m.visible=bu>0&&bu<1;m.position.copy(m.userData).multiplyScalar(1-(1-bu)**3).add(octo.position);m.position.y+=.8;m.material.opacity=1-bu});
+ const put=(m,at,x,sc)=>{const p=sm(at,at+.35,t);m.visible=p>0;m.scale.setScalar(sc*p*(1+.25*Math.sin(p*Math.PI))+.001);m.position.set(octo.position.x+x,octo.position.y-1.25+Math.sin(t*3+x)*.08,octo.position.z+1.6)};
+ put(cu,23.4,-1.3,1.25);put(fe,24.05,1.3,1.25);put(feX,24.5,1.3,1.25);fe.visible=fe.visible&&t<24.5;
+ weeds.forEach(([s,p])=>s.rotation.z=Math.sin(t*1.5+p)*.09);
+ caustics(t);
+ shafts.forEach((m,i)=>m.material.opacity=.35+.25*Math.sin(t*.7+i*2));
+ snow.forEach(s=>{const[x,y,z,p]=s.userData;s.position.set(x+Math.sin(t*.5+p)*.3,((y+t*.25)%14)-4,z)});
+ bubbles.forEach((b,i)=>{const[x,y,z,v]=b.userData;b.position.set(x+Math.sin(t*2+i)*.15,((y+t*v)%14)-4,z)});
+ trail.forEach(b=>{const[p,x,z,r]=b.userData,u=(p+t*.9)%1;b.visible=swim>.05;b.position.set(octo.position.x-u*2.6+x*u*1.4,octo.position.y-3.2-u*4,octo.position.z+z*u+u*2);b.scale.setScalar(r*(.4+u)*swim)});
+ /* camera: punch in, orbit for the two hearts, push in on the third, then chase */
+ const k=[[0,0,1.3,11.5],[2.6,0,.6,13],[4.4,3.4,1.6,11.6],[6.2,-.6,.4,13],[7.8,-2.6,.2,12.2],[9.2,0,.4,13.5],[11,4.5,.4,13.5],[13.4,2,.8,12],[14.9,0,1.6,13],[16.6,-2.2,1.8,13],[18.6,1.8,1.2,13],[20,0,.3,11.5],[21.5,0,.2,11],[23.2,0,.5,13.5],[25.9,0,.6,12]];
+ let j=0;while(j<k.length-2&&t>k[j+1][0])j++;const u=sm(k[j][0],k[j+1][0],t),o=octo.position;
+ cam.position.set(o.x+mix(k[j][1],k[j+1][1],u),o.y+mix(k[j][2],k[j+1][2],u),o.z+mix(k[j][3],k[j+1][3],u));
+ cam.lookAt(o.x,o.y-.15+.9*(1-sm(1.5,2.6,t)),o.z);
+ gl.render(scene,cam);
+ out.drawImage(gl.domElement,0,0);
+ const v=out.createRadialGradient(540,900,500,540,960,1300);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,8,24,.6)');out.fillStyle=v;out.fillRect(0,0,W,H);
+ if(t<1.6)text('3 HEARTS?!',200,128,-9,1+.12*Math.max(0,1-t*5)*(t>0?1:0));
+ let c=0;while(c<CAP.length-1&&t>=CAP[c+1][0])c++;
+ text(CAP[c][1],1500,82,CAP[c][2],.9+.1*sm(0,.12,t-CAP[c][0]+.02));
+ return document.getElementById('out').toDataURL('image/jpeg',.93)};
+window.ready=true;
+</script>
