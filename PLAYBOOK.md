@@ -4,7 +4,7 @@ Channel: AimedLiving. Illustrated animation, Default Male Voice, 20-45 seconds, 
 
 ## Formats (variety, not a fixed cycle; read RESEARCH.md first)
 
-Pick a format not used in the last 4 videos (see LOG.md) and vary the order. Check RESEARCH.md's quality checklist before rendering. If RESEARCH.md is over 14 days old, refresh it with web searches (only numbers you actually saw) and add any promising new format here.
+Already promised to the owner: chefs on 2026-12-28, fruit story on 2026-12-29. After that, pick a format not used in the last 4 videos (see LOG.md) and vary the order. Check RESEARCH.md's quality checklist before rendering. If RESEARCH.md is over 14 days old, refresh it with web searches (only numbers you actually saw) and add any promising new format here.
 
 - **Facts**: surprising animal and science facts (steps 3-4 below).
 - **Chefs** ("Who cooks for you?"): original animal-people chefs. Open with "Who cooks for you?", then for each of 3-4 chefs show the character and their food, and say the name and the dish. Make every dish look delicious. End with "Comment who you pick!" Each episode brings back some regulars and adds at least one new chef.
