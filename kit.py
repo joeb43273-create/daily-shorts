@@ -40,14 +40,14 @@ def hear(wav, _ears=[]):
     return r.text, min((float(np.exp(p)) for t, p in zip(r.tokens, r.ys_log_probs) if re.search('[a-z]', t.lower())), default=0)
 
 def record(text, tts=[]):
-    """One Chatterbox take in the channel's voice (voice.flac, a donated CC0 recording)."""
+    """One Chatterbox take in the Default Male Voice (default_male_voice.flac, a donated CC0 recording)."""
     import librosa, torch
     if not tts:
         from chatterbox.tts import ChatterboxTTS
         from huggingface_hub import snapshot_download
         tts.append(ChatterboxTTS.from_local(snapshot_download('ResembleAI/chatterbox', revision='5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18',
             allow_patterns=['ve.safetensors', 't3_cfg.safetensors', 's3gen.safetensors', 'tokenizer.json', 'conds.pt']), 'cpu'))
-        tts[0].prepare_conditionals(f'{ROOT}/voice.flac', exaggeration=EMOTION)
+        tts[0].prepare_conditionals(f'{ROOT}/default_male_voice.flac', exaggeration=EMOTION)
     a, sr = tts[0].generate(text, exaggeration=EMOTION, cfg_weight=.4)[0].numpy(), tts[0].sr
     loud = np.flatnonzero(np.abs(a) > .01); cuts = np.flatnonzero(np.diff(loud) > .45*sr)
     for i in cuts[::-1]: a = np.delete(a, slice(loud[i]+int(.2*sr), loud[i+1]-int(.2*sr)))  # shorten long silences so it keeps moving
