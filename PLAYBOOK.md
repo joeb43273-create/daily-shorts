@@ -3,6 +3,7 @@
 Channel: AimedLiving. Illustrated animation, 15-45 seconds (What if stories 60-80; Default Male Voice; the stick figure format has no narrator), for a general audience.
 
 ## 3D style (owner, 2026-12-27: every new video, every format, until he says otherwise)
+Owner feedback on 003: eyes keep one size (no squinting or blinking); whatever the narrator says a character does must be shown happening; the premise must be clear in the first line.
 Picture is built in three.js, not flat cairo. Start from `three001/scene.html` (toon shading, ink outlines, lit sets, moving camera, particles, captions) and write a new scene file per episode in `three001/`, with new characters and sets; render with `three001/shoot.js` (usage at its top). This replaces the flat drawing in the format notes below; their story, pacing, caption and check rules still apply. Stick figures and What if stories are 3D too.
 - Narrated: run `kit.run` with a plain `draw` to record and verify the voice, take word times from `NAME.wav.json`, then render the 3D scene with that mp4 as `voice.mp4` (audio is copied, so it stays verified). Caption text and times go in the scene.
 - Stick figures (silent): make the sound track with `stick.soundtrack`, wrap it in an mp4 of the video's length, and use it as `voice.mp4`.
