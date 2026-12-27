@@ -60,3 +60,11 @@ Rejected: second-account bait comments, "always go viral" claims.
 Monetization: from 2027-02-01 new applicants need 20M qualified Shorts views in 90 days (or 8,000 watch hours in 365) for ad revenue; members need 10M in 90 days to keep Shorts ad revenue (https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/).
 
 Watched by transcript, signed out, no audio: youtube.com/watch?v= n3jsYK_-aRU, rHLjxrbXmmY, _tWy-_otnUc, IPW-MF8Kp0I, TOxkB3j2YAA, vgq14_IqdYM.
+
+## Style sheet: "What if" long story (owner's example, watched and transcribed 2026-12-26)
+Reference: TikTok @whatif98163, "What If You Lifted 10 TONS...", 6:17, AI-generated. Learn the form; never copy its characters, story, host or voice.
+- Layout 9:16: dark backdrop; light title bar (two lines, key numbers in red); picture window; light bar under it ("PART 1" there); small cartoon host below who changes pose and face with each beat.
+- Picture: saturated 3D cartoon, one simple faceless-style hero among detailed people; a new shot every 1-4 s (close-up, wide, prop insert, big number signs).
+- Captions: one or two words, uppercase, big, black outline, yellow/cyan/white, low in the picture window.
+- Voice: deep lively man (median about 95 Hz), about 180 words a minute, speaks the other characters' lines; quiet music under.
+- Story: "What if you..." in second person and present tense; cold open at the most dramatic moment; then "earlier"; one clear rule; numbered escalation (day, year); running gags and a named side cast; a mystery answered late; stakes that rise at the end; cliffhanger.

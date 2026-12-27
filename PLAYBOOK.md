@@ -71,3 +71,7 @@ Sources and confidence are in RESEARCH.md. Do not schedule a video until all of 
 ## Current limit (2026-12-26): one post a day
 Buffer's free plan refuses a second YouTube Short in 24 hours. Until the owner says otherwise, fill only the 10:00 AM slot and make nothing for 4:00 PM. Do not get around the limit with another tool.
 Episode 002 (stuck drink) is a Buffer draft the owner may upload by hand. Before using it, check it is not already on the channel; if the owner didn't post it and asks, it can take a later slot.
+
+## Format: "What if" story (preview made 2026-12-26; use in daily posts only after the owner approves it)
+Copy the technique of `episodes/003_extra_minute.py` (60-80 s; style sheet in RESEARCH.md) with a new story, sets and characters every time.
+Voice: `narrator_deep.flac` ("Jeremy Q", voice-donations set of kyutai/tts-voices), pitch range (75,185). Checks run line by line on the finished file; keep music under -29 dB relative and mute it where a check fails.

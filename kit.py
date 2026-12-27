@@ -11,7 +11,7 @@ def mix(a, b, k): return tuple(p+(q-p)*k for p, q in zip(a, b))
 def align(wav, words):
     """Start and end second of every spoken word."""
     from pocketsphinx import Decoder
-    pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', wav, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'])
+    pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', wav, '-ac', '1', '-ar', '16000', '-f', 's16le', '-']) + bytes(16000)  # half a second of silence, or a soft last word can be dropped
     d, keys = Decoder(lm=None, beam=1e-100, pbeam=1e-100, wbeam=1e-80), [re.sub(r"[^a-z']", '', w.lower()) for w in words]
     assert all(keys), 'spell numbers and symbols out as words'
     # Rough letter-by-letter sounds are enough to time words the dictionary lacks.
@@ -39,6 +39,8 @@ def hear(wav, _ears=[]):
     st = _ears[0].create_stream(); st.accept_waveform(16000, np.frombuffer(pcm, np.float32)); _ears[0].decode_stream(st); r = st.result
     return r.text, min((float(np.exp(p)) for t, p in zip(r.tokens, r.ys_log_probs) if re.search('[a-z]', t.lower())), default=0)
 
+VOICE, PITCH = 'default_male_voice.flac', (80, 170)  # an episode may set another licensed voice and its pitch range
+
 def record(text, tts=[]):
     """One Chatterbox take in the Default Male Voice (default_male_voice.flac, a donated CC0 recording)."""
     import librosa, torch
@@ -47,7 +49,7 @@ def record(text, tts=[]):
         from huggingface_hub import snapshot_download
         tts.append(ChatterboxTTS.from_local(snapshot_download('ResembleAI/chatterbox', revision='5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18',
             allow_patterns=['ve.safetensors', 't3_cfg.safetensors', 's3gen.safetensors', 'tokenizer.json', 'conds.pt']), 'cpu'))
-        tts[0].prepare_conditionals(f'{ROOT}/default_male_voice.flac', exaggeration=EMOTION)
+        tts[0].prepare_conditionals(f'{ROOT}/{VOICE}', exaggeration=EMOTION)
     a, sr = tts[0].generate(text, exaggeration=EMOTION, cfg_weight=.4)[0].numpy(), tts[0].sr
     loud = np.flatnonzero(np.abs(a) > .01); cuts = np.flatnonzero(np.diff(loud) > .45*sr)
     for i in cuts[::-1]: a = np.delete(a, slice(loud[i]+int(.2*sr), loud[i+1]-int(.2*sr)))  # shorten long silences so it keeps moving
@@ -61,6 +63,18 @@ def mispronounced(wav, words, keys):
     r = [(w, p, h, round(q, 2)) for w, (q, p, h) in zip(words, sounds(wav, words)) if re.sub(r"[^a-z']", '', w.lower()) in keys]
     return [q for q in r if q[3] < .3], min((q[3] for q in r), default=1)
 
+def said(video, tm, lines, keys=()):
+    """The finished audio, heard one line at a time (the recognizer slips on minute-long clips). Returns what is wrong, by words or by sound."""
+    bad = []
+    for n, line in enumerate(lines):
+        w = [q for q in tm if q[3] == n]
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(max(0, w[0][0]-.15)), '-t', str(w[-1][1]-w[0][0]+.35), '-i', video, f'{video}.line.wav'], check=True)
+        heard, _ = hear(f'{video}.line.wav')
+        if letters(heard) != letters(line): bad.append(heard)
+        bad += mispronounced(f'{video}.line.wav', line.split(), keys)[0]
+    os.remove(f'{video}.line.wav')
+    return bad
+
 def narrate(lines, wav, keys, holds={}):
     """Record each line until a take passes every check.
     Returns [(start, end, word, line number)] and total seconds. Refuses to continue if a line never passes."""
@@ -72,12 +86,13 @@ def narrate(lines, wav, keys, holds={}):
             torch.manual_seed(100*n+take); a, sr, pitch = record(line); sf.write(wav, a, sr)
             heard, sure = hear(wav); wrong, weakest = mispronounced(wav, words, keys)
             why = (f'heard: {heard}' if letters(heard) != letters(line) else f'a word is unclear ({sure:.2f})' if sure < .5 else
-                   f'mispronounced {wrong}' if wrong else f'voice drifted to {pitch:.0f} Hz' if not 80 < pitch < 170 else '')
+                   f'mispronounced {wrong}' if wrong else f'voice drifted to {pitch:.0f} Hz' if not PITCH[0] < pitch < PITCH[1] else '')
             if not why:
-                seg = align(wav, words)
+                try: seg = align(wav, words)
+                except AssertionError: seg, why = [], 'could not time the words'
                 gap = [p for p, u, v in zip(words, seg, seg[1:]) if p[-1].isalpha() and
                        np.convolve(np.abs(a[int(u[0]*sr):int(sum(v)/2*sr)]) < .01, np.ones(int(.25*sr)), 'valid').max(initial=0) >= int(.25*sr)]
-                if gap: why = f'pause inside a sentence after {gap}'
+                if gap and not why: why = f'pause inside a sentence after {gap}'
             print(f'line {n+1} take {take+1}', 'rejected, '+why if why else f'good, weakest key sound {weakest:.2f}', flush=True)
             if not why: good = a, seg; break
         assert good, f'Line {n+1} never passed. Reword it; do not publish this one.'
@@ -132,9 +147,7 @@ def run(name, lines, draw, keys, holds={}, cap=captions):
     for i in range(int(D*FPS)): p.stdin.write(bytes(frame(i/FPS).get_data()))
     p.stdin.close(); assert p.wait() == 0
     got = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out]))
-    assert abs(got-D) < .3 and got < 60, got
-    heard, _ = hear(out)
-    assert letters(heard) == letters(' '.join(lines)), f'Finished video does not match the script, do not publish: {heard}'
-    wrong, _ = mispronounced(out, ' '.join(lines).split(), keys)
-    assert not wrong, f'Finished video has mispronounced words, do not publish: {wrong}'
+    assert abs(got-D) < .3 and got <= 180, got  # Shorts can run three minutes
+    bad = said(out, tm, lines, keys)
+    assert not bad, f'Finished video has wrong or mispronounced words, do not publish: {bad}'
     print(out, round(got, 1), 's, narration verified')
