@@ -76,3 +76,7 @@ Already scheduled: 001 on 12-27, 002 on 12-28, 003 on 12-29. Make nothing for th
 ## Format: "What if" story (owner approved 2026-12-26 for daily posts)
 Copy the technique of `episodes/003_extra_minute.py` (60-80 s; style sheet in RESEARCH.md) with a new story, sets and characters every time.
 Voice: `narrator_deep.flac` ("Jeremy Q", voice-donations set of kyutai/tts-voices), pitch range (75,185). Checks run line by line on the finished file; keep music under -29 dB relative and mute it where a check fails.
+
+## TikTok (owner asked 2026-12-26; active once a TikTok channel is connected in Buffer)
+Same video, same day, 12:00 PM Pacific, on the TikTok channel: schedulingType automatic, metadata.tiktok.isAiGenerated true, caption = YouTube title and description, at most 5 hashtags. Buffer free: 10 queued posts per channel.
+No TikTok-app sounds (they need manual posting); music is baked into the video, original only.
