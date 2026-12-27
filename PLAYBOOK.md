@@ -8,7 +8,7 @@ Already promised to the owner: chefs on 2026-12-28, fruit story on 2026-12-29. A
 
 - **Facts**: surprising animal and science facts (steps 3-4 below).
 - **Chefs** ("Who cooks for you?"): original animal-people chefs. Open with "Who cooks for you?", then for each of 3-4 chefs show the character and their food, and say the name and the dish. Make every dish look delicious. End with "Comment who you pick!" Each episode brings back some regulars and adds at least one new chef.
-- **Fruit story**: original fruit-people in a short story with a hook, a twist and a payoff (or a to-be-continued). Recurring cast plus new faces. Keep it clean: no cheating or sexual drama, gore or cruelty.
+- **Fruit story**: original fruit-people in a short story with a hook, a twist and a payoff (or a to-be-continued). Recurring cast plus new faces. Keep it clean: no cheating or sexual drama, gore or cruelty. (Owner, 2026-12-26: cheating plots only if they can't hurt monetization or the channel. They can: YouTube restricts adult themes in child-appealing cartoons. So leave them out.) Use other drama: a stolen recipe, a secret identity, a friend's betrayal, a rivalry, a mix-up.
 
 - **Guess it**: silhouette or zoomed detail, 3 rounds, countdown, hardest last, "comment your score".
 - **Picture riddle**: emoji-style clues for foods, places or idioms (draw them; no movies or brands).
