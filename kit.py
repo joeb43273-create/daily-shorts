@@ -39,7 +39,7 @@ def hear(wav, _ears=[]):
     st = _ears[0].create_stream(); st.accept_waveform(16000, np.frombuffer(pcm, np.float32)); _ears[0].decode_stream(st); r = st.result
     return r.text, min((float(np.exp(p)) for t, p in zip(r.tokens, r.ys_log_probs) if re.search('[a-z]', t.lower())), default=0)
 
-VOICE, PITCH = 'default_male_voice.flac', (80, 170)  # an episode may set another licensed voice and its pitch range
+VOICE, PITCH = 'default_male_voice.flac', (80, 170)  # "Max", the owner's default for every video
 
 def record(text, tts=[]):
     """One Chatterbox take in the Default Male Voice (default_male_voice.flac, a donated CC0 recording)."""

@@ -2,6 +2,10 @@
 
 Channel: AimedLiving. Illustrated animation, 15-45 seconds (What if stories 60-80; Default Male Voice; the stick figure format has no narrator), for a general audience.
 
+## Voices (owner, 2026-12-27)
+- **Max** (the default for every video): `default_male_voice.flac`, `kit.EMOTION` .45, 3% faster and higher (both built into `kit.py`; do not override `kit.VOICE`, `kit.PITCH` or `kit.EMOTION`).
+- Use another saved voice only when the owner tells you to, for the videos he names. This replaces any older note about other narrators.
+
 ## 3D style (owner, 2026-12-27: every new video, every format, until he says otherwise)
 Owner feedback on 003: eyes keep one size (no squinting or blinking); whatever the narrator says a character does must be shown happening; the premise must be clear in the first line.
 Picture is built in three.js, not flat cairo. Start from `three001/scene.html` (toon shading, ink outlines, lit sets, moving camera, particles, captions) and write a new scene file per episode in `three001/`, with new characters and sets; render with `three001/shoot.js` (usage at its top). This replaces the flat drawing in the format notes below; their story, pacing, caption and check rules still apply. Stick figures and What if stories are 3D too.
