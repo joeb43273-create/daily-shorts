@@ -6,6 +6,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.ins
 import kit, stick
 ep, step = sys.argv[1], sys.argv[2]
 spec = importlib.util.spec_from_file_location('ep', f'{ROOT}/episodes/{ep}_os.py'); E = importlib.util.module_from_spec(spec); spec.loader.exec_module(E)
+if not os.path.exists(f'{ROOT}/os/node_modules/three'):   # fresh machine
+    subprocess.run(['npm', 'i', 'three@0.170'], cwd=f'{ROOT}/three001', check=True)
+    if not os.path.lexists(f'{ROOT}/os/node_modules'): os.symlink('../three001/node_modules', f'{ROOT}/os/node_modules')
 name, cut, timing = f'{ep}_os_voice', f'{ROOT}/{ep}_os_cut.m4a', f'{ROOT}/os/{ep}.timing.js'
 if step == 'voice':
     def plain(x, t, S, say): x.set_source_rgb(0, 0, 0); x.paint()

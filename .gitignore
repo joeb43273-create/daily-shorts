@@ -19,3 +19,8 @@ env/
 ears/
 videos/preview_*
 videos/stick_example.mp4
+os/node_modules
+os/sheet.jpg
+os/st*.jpg
+*_os_cut.m4a
+*_os_render.mp4
