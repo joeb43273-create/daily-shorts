@@ -92,6 +92,14 @@ These add to the quality gate below. Check each one before scheduling.
 6. Loop: the last line runs grammatically into the first, and the last frame matches the first. Chefs keep their "Comment who you pick!" ending.
 7. Outside advice (another AI, a video) can be wrong: check every fact in it (on 001 it said two hearts stop; only one does).
 
+## Hook rules from the octopus data (owner approved 2026-12-28: apply to every new video)
+YouTube Studio for 001 octopus after 48 h: 46% stayed, 54% swiped away at the start (strong Shorts keep 70-90%; under 60% rarely grows). The next big drop was at 6-9 s, the gills and third-heart explanation over one still shot. Check each rule before scheduling.
+1. First words: the most surprising claim inside the first second. No warm-up like "So here's something weird".
+2. First frame: the best motion in the video (on 001, the swim), never a character standing still.
+3. Explaining: cut lines that only explain. Keep one short clause, and change the picture while it plays.
+4. Hook text: on screen for the first 3 s, and it states the claim ("Its heart just STOPPED"), not the topic ("3 HEARTS?!").
+5. Ending: end on the last word with no silence after it, and the last frame matches the first.
+
 ## Thumbnail (every video)
 - Frame 1 is the thumbnail on all platforms: subject huge and in trouble, 3-5 bold words, readable at phone size, inside the middle 2:3 of the frame (grids crop top and bottom).
 - Pick that frame with `assets[].video.metadata.thumbnailOffset` (milliseconds) in `create_post`; check the post with get_post. Buffer takes no separate thumbnail image.
