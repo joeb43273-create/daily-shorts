@@ -67,15 +67,15 @@ const NIGHT=['#0d1038','#3a2f70'],DUSK=['#2a1f5c','#c06a70'],DAY=['#66b8ff','#d8
 const rooms=(c=0x6f7fd8,night=.75)=>({r:true,wall:c,light:night,sky:NIGHT}),parks=(sky=NIGHT,night=.6)=>({p:true,sky,light:night}),flat_=c=>({sky:[c,c],light:.9});
 const C=(z,y=2.4,x=0,ly=2.2,lx=0)=>[x,y,z,lx,ly,0];
 const shots=[
- [0,(t,u)=>{at(you,0,.6);at(mom,-1.3,-.7,.3);at(bro,1.35,.1,-.3,0,.78);froze(mom);froze(bro);mom.pose('shocked','out','out');bro.pose('shocked','up','up');you.pose('shocked',t>S[0]+1.6?'hip':'down',t>S[0]+1.6?'chin':'down',{t});hang.visible=true;tag(you,'YOU','#ffd83d');if(t>.9){tag(mom,'FROZEN','#bfeaff');tag(bro,'FROZEN','#bfeaff')}return[C(mix(14.5,12.5,u),2.9,0,2.5),rooms()]}],
- [S[1],(t,u)=>{showClock(3.4,0,sm(0,.5,(t-w('midnight',1))*1));at(you,0,1.4,0,-1.2);you.pose('shocked','down','down',{t});return[C(mix(13,11.5,u),3,0,2.6),rooms(0x6a5ad0)]}],
+ [0,(t,u)=>{at(you,0,.8);at(mom,-1.95,-.6,.3);at(bro,1.9,.1,-.3,0,.78);froze(mom);froze(bro);mom.pose('shocked','out','out');bro.pose('shocked','up','up');you.pose('shocked',t>S[0]+1.6?'hip':'down',t>S[0]+1.6?'chin':'down',{t});hang.visible=true;tag(you,'YOU','#ffd83d');if(t>.9){tag(mom,'FROZEN','#bfeaff');tag(bro,'FROZEN','#bfeaff')}return[C(mix(17,15,u),3,0,2.5),rooms()]}],
+ [S[1],(t,u)=>{showClock(3.4,0,sm(0,.5,(t-w('midnight',1))*1));at(you,-1,1.2,.25,0,.78);you.pose('shocked','down','down',{t});return[C(mix(13,11.5,u),3,0,2.6),rooms(0x6a5ad0)]}],
  [w('the',1),(t,u)=>{showClock(3.4,0,sm(0,1,t-w('one',1)));return[C(mix(12,10,u),3.2,0,3.2),rooms(0x6a5ad0),'1 MINUTE']}],
  [w('whole',1),(t,u)=>{at(you,-.3,.5);you.pose('happy','up','up',{t});at(mom,1.5,-1.4,-.4);froze(mom);mom.pose('shocked','reach','down');hang.visible=true;tag(mom,'FROZEN','#bfeaff');return[C(mix(11.5,13.5,u),3),parks()]}],
  [S[2],(t,u)=>{table.visible=true;at(you,-.1,.4);const c=w('cookie',2),b1=c-.15,b2=c+.55;
    eat(t,[b1,b2],sm(S[2]+.1,b1,t)*(1-.45*sm(b1+.15,b1+.4,t)*(1-sm(b2-.2,b2,t)))*(1-.45*sm(b2+.15,b2+.4,t)));return[C(mix(10,8,u),2.5,.3,2.15,.1),rooms(0xf2bd63,1)]}],
  [w('best',2),(t,u)=>{at(you,0,.5);const c=w('cookie',2);eat(t,[c-.15,c+.55],.7);conf.visible=true;return[C(mix(9,8,u),2.6,0,2.3),rooms(0xf2bd63,1)]}],
  [S[3],(t,u)=>{const k=t>=w('eight',3)?2:t>=w('four',3)?1:0;showClock(4.1,k,[2,4,8][k],.75);at(you,-.9,.5,.2);you.pose('happy','up','up',{t});return[C(13.5,2.8,0,2.7),rooms(0x6a5ad0),['2 MIN','4 MIN','8 MIN'][k]]}],
- [S[4],(t,u)=>{showClock(3.2,u*17,u*17*60);at(you,0,1.4,0,-1.3);you.pose('sly','hip','hip');return[C(mix(12,10.5,u),3,0,2.7),rooms(0x6a5ad0),'17 HOURS']}],
+ [S[4],(t,u)=>{showClock(3.2,u*17,u*17*60);at(you,-1,1.2,.25,0,.78);you.pose('sly','hip','hip');return[C(mix(12,10.5,u),3,0,2.7),rooms(0x6a5ad0),'17 HOURS']}],
  [w('learn',4),(t,u)=>{drums.visible=true;at(you,0,-.1);const k=Math.sin(t*14)*.3;you.pose('happy',[[.75,1.5,.4],[.6,1.5+k,1]],[[.75,1.5,.4],[.6,1.5-k,1]],{t});cym.forEach((c,i)=>c.rotation.z=Math.sin(t*14+i*3)*.15);return[C(mix(12,10.5,u),3.2,0,1.8),rooms(0xf2bd63,1)]}],
  [w('fix',4),(t,u)=>{fence.visible=true;at(you,-.3,.1,.3);const k=Math.sin(t*12);you.pose('happy','hip',[[.8,1.6,.3],[1.05,1.75+k*.3,.5]],{t});you.g.updateMatrixWorld(true);hammer.visible=true;hammer.position.copy(you.hands[1].getWorldPosition(V(0,0,0)));hammer.rotation.z=-1.2+k*.5;return[C(mix(9.5,11,u),2.7,0,1.9),parks(DAY,1)]}],
  [w('people',4),(t,u)=>{at(you,0,.7);you.pose('sly','hip','hip');[[-1.5,-.4],[1.5,-.4],[-.8,-1.7],[.8,-1.7]].forEach(([x,z],i)=>{const p=crowd[i];at(p,x,z,-x*.2,Math.abs(Math.sin(t*6+i))*.2);p.pose('happy','up','up',{t:t+i,talk:true})});conf.visible=true;return[C(mix(14,12.5,u),3.4),parks(DAY,1),'MAGIC!']}],
@@ -87,7 +87,7 @@ const shots=[
  [w('my',7),(t,u)=>{showClock(3.2,u*40,u*480);bench.visible=true;at(old,0,-.1);old.pose('worried','down','down',{sit:true});return[C(13,3,0,2.8),parks(DUSK,.8),'30 YEARS']}],
  [S[8],(t,u)=>{bench.visible=true;at(you,-.85,-.1,.2);at(old,.85,-.1,-.2);you.pose('worried','down','down',{sit:true});old.pose('sly','down','out',{sit:true,t,talk:true});return[C(mix(13,12,u),2.8,0,2.4),parks(DUSK,.8),t<w('to',8)?'DO ANYTHING = DOUBLE':'SIT STILL = IT ENDS']}],
  [w('to',8),(t,u)=>{bench.visible=true;at(you,0,-.1);you.pose('worried','down','down',{sit:true});return[C(mix(9,7.5,u),2.4,0,1.9),parks(DUSK,.8),'SIT STILL = IT ENDS']}],
- [S[9],(t,u)=>{calendar.visible=true;calendar.position.set(0,3.1,-.8);calendar.rotation.y=Math.sin(u*3)*.15;calDraw(Math.round(1+21*sm(0,.6,u)));at(you,0,1.4,0,-1.5);you.pose('shocked','down','down',{t});return[C(mix(12,10.5,u),2.8,0,2.6),rooms(0x6a5ad0)]}],
+ [S[9],(t,u)=>{calendar.visible=true;calendar.position.set(0,3.1,-.8);calendar.rotation.y=Math.sin(u*3)*.15;calDraw(Math.round(1+21*sm(0,.6,u)));at(you,-1,1.2,.25,0,.78);you.pose('shocked','down','down',{t});return[C(mix(12,10.5,u),2.8,0,2.6),rooms(0x6a5ad0)]}],
  [S[10],(t,u)=>{bench.visible=true;at(you,0,-.1);you.pose('worried','down','down',{sit:true});hang.visible=true;return[C(mix(12,10,u),2.6,0,2),rooms(),u<.25?null:u<.62?'NO PHONE':'NO SNACKS']}],
  [w('after',10),(t,u)=>{bench.visible=true;at(you,0,-.1);you.pose('angry','down','down',{sit:true});itch.visible=true;itch.position.set(0,2.36,.78);itch.scale.setScalar(1+.4*Math.abs(Math.sin(t*8)));return[C(mix(6.8,5.4,u),2.4,0,2.3),rooms(),'1 HOUR IN']}],
  [w('nine',10)-.4,(t,u)=>{faces.visible=true;fc.forEach((f,i)=>f.scale.setScalar(sm(i*.18,i*.18+.12,u)+.001));
@@ -97,7 +97,7 @@ const shots=[
  [S[12],(t,u)=>{at(you,-.7,.3,.3);at(bro,.9,.8,-.35,0,.72);you.pose('happy','down','down',{t});bro.pose('happy','down','down',{t,walk:u<.6});bro.g.position.x=mix(3,.9,sm(0,.6,u));return[C(mix(12,10,u),2.5,0,2),rooms(0x6a5ad0,.8),'MIDNIGHT']}],
  [w('asks',12),(t,u)=>{at(you,-.75,.2,.3);at(bro,.7,1,-.3,0,.72);you.pose('worried','down','down',{t});bro.pose('happy','down','chin',{t,talk:true});return[C(mix(9.5,8.5,u),2.6,0,2.1),rooms(0x6a5ad0,.8)]}],
  [w('why',12),(t,u)=>{at(mom,0,-.4);froze(mom);mom.pose('shocked','reach','out');at(you,-1.2,1.3,.6);you.pose('shocked','up','up',{t});at(bro,1.2,1.4,-.6,0,.72);bro.pose('worried','down','out',{t,talk:true});hang.visible=true;tag(mom,'FROZEN','#bfeaff');return[C(mix(14,11.5,u),2.9,0,2.3),rooms(0x6a5ad0,.8)]}],
- [S[13],(t,u)=>{at(bro,0,.9,0,Math.abs(Math.sin(t*8))*.5,.82);const k=Math.sin(t*9)*.3;bro.pose('happy',[[.8,1.5,.3],[1,1.9+k,.6]],[[.8,1.5,.3],[1,1.9-k,.6]],{t,talk:true});juggle.forEach((b,i)=>{b.visible=true;const a=t*5+i*2.09;b.position.set(Math.cos(a)*1.1,3+Math.sin(a)*.7,1)});at(mom,-1.6,-1.3,.3);froze(mom);mom.pose('shocked','reach','reach');return[C(mix(10,12,u),2.8,0,2.3),rooms(0xf2bd63,1),'HE IS 4']}],
+ [S[13],(t,u)=>{at(bro,0,.9,0,Math.abs(Math.sin(t*8))*.5,.82);const k=Math.sin(t*9)*.3;bro.pose('happy',[[.8,1.5,.3],[1,1.9+k,.6]],[[.8,1.5,.3],[1,1.9-k,.6]],{t,talk:true});juggle.forEach((b,i)=>{b.visible=true;const a=t*5+i*2.09;b.position.set(Math.cos(a)*1.1,3+Math.sin(a)*.7,1)});at(mom,-1.3,-1.3,.3);froze(mom);mom.pose('shocked','reach','reach');return[C(mix(10,12,u),2.8,0,2.3),rooms(0xf2bd63,1),'HE IS 4']}],
  [w('never',13),(t,u)=>{showClock(4.2,0,59+u,.6);at(you,-.2,.8);you.pose('shocked','up','up',{t});at(bro,1.4,-.2,-.4,Math.abs(Math.sin(t*9))*1.1,.72);bro.g.rotation.z=Math.sin(t*5)*.3;bro.pose('happy','up','up',{t,talk:true});return[C(mix(11,13.5,u),2.9,0,2.6),rooms(0x6a5ad0,.8),'UH OH']}],
 ];
 window.render=t=>{
@@ -110,7 +110,7 @@ window.render=t=>{
  for(const[h,d]of lights){h.intensity=1.5*set.light;d.intensity=2.2*set.light}
  if(conf.visible)bits.forEach(m=>{const[x,y,z,v,p]=m.userData;m.position.set(x+Math.sin(t*3+p)*.2,((y-t*v)%9+9)%9,z);m.rotation.set(t*4+p,t*3,p)});
  finish(t,[[0,...c,0]],{sky:set.sky,hook:['TIME FROZE','EXCEPT YOU']});
- for(const[v,s,col]of tags){const p=v.clone().project(cam);text(s,(1-p.y)*960,56,col,1);}
+ for(const[v,s,col]of tags){const p=v.clone().project(cam);text(s,(1-p.y)*960,56,col,1,(p.x+1)*540);}
  if(label&&t>=(S[1]??3))text(label,330,104,'#ffd83d',1+.12*Math.max(0,1-(t-a)*5));
  return document.getElementById('out').toDataURL('image/jpeg',.93)};
 window.ready=true;

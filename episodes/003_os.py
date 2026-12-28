@@ -7,7 +7,7 @@ LINES = [
     "Then on day fifteen, you find footprints that aren't yours.",
     'They lead to an old man on a park bench. And he is moving too.',
     "I couldn't stop using it, he says. My last night lasted thirty years, all alone.",
-    "Here's the rule. If you do anything while time is stopped, the next night is twice as long. To end it, you have to sit still the whole time.",
+    "Here's the rule. If you do anything while time is frozen, the next night is twice as long. To end it, you have to sit still the whole time.",
     'And tonight, time stops for twenty-two days.',
     "So you sit. No phone. No snacks. After one hour, your nose itches. After nine days, you're naming the floorboards.",
     'Then, finally, the clock moves. You did it! Time is back to normal.',

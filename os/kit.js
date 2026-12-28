@@ -47,7 +47,7 @@ export function figure({coat=0x23305c,tie,hat,hatColor=0x2b2430,stache,skin=0xfd
  if(hat==='cap'){mk(head,new T.SphereGeometry(.66,32,16,0,7,0,1.35),hatColor,0,.34,0).scale.y=.75;box(head,.66,.07,.4,hatColor,0,.52,.66)}
  if(hat==='chef'){cyl(head,.4,.34,.55,0xffffff,0,.92,0);mk(head,new T.SphereGeometry(.48,28,18),0xffffff,0,1.27,0).scale.y=.8}
  if(animal?.build)animal.build(head);
- const arms=[-1,1].map(d=>{const set=tube([[d*.26,1.68,0],[d*.6,1.3,.05],[d*.58,.92,.15]]);const hand=ball(g,.11,animal?toon(skin):INK,0,0,0);return{set,hand,d}});
+ const arms=[-1,1].map(d=>{const set=tube([[d*.26,1.68,0],[d*.6,1.3,.05],[d*.58,.92,.15]]);const hand=ball(g,.11,animal?toon(animal.paw??skin):INK,0,0,0);return{set,hand,d}});
  /* mood: happy sly worried angry shocked. l/r: an ARMS name or [[elbow],[hand]] as for the right side. o: {talk, walk, t} */
  function pose(mood='happy',l='down',r='down',o={}){const t=o.t||0;
   brows.forEach((b,i)=>{const d=i?1:-1;b.rotation.z=Math.PI/2+d*({happy:.03,sly:-.22,worried:.4,angry:-.45,shocked:.05}[mood]);b.position.y=mood==='shocked'?.34:mood==='sly'&&i?.33:.25});
@@ -59,7 +59,7 @@ export function figure({coat=0x23305c,tie,hat,hatColor=0x2b2430,stache,skin=0xfd
  return{g,head,pose,freeze,hands:arms.map(a=>a.hand)}}
 /* captions and frame */
 const out=document.getElementById('out').getContext('2d');
-export function text(s,y,size,color='#fff',pop=1){out.save();out.translate(540,y);out.scale(pop,pop);out.font=`900 ${size}px Inter,"DejaVu Sans",sans-serif`;out.textAlign='center';out.textBaseline='middle';out.lineJoin='round';
+export function text(s,y,size,color='#fff',pop=1,x=540){out.save();out.translate(x,y);out.scale(pop,pop);out.font=`900 ${size}px Inter,"DejaVu Sans",sans-serif`;out.textAlign='center';out.textBaseline='middle';out.lineJoin='round';
  const w=out.measureText(s).width;if(w>960)out.scale(960/w,960/w);out.lineWidth=size*.17;out.strokeStyle='#15101a';out.strokeText(s,0,0);out.fillStyle=color;out.fillText(s,0,0);out.restore()}
 export const TM=window.TM,D=window.D;
 export const say=(w,n=1)=>TM.filter(q=>q[2].toLowerCase().replace(/[^a-z]/g,'')===w)[n-1][0];

@@ -1,19 +1,14 @@
 # Daily Shorts: how each episode is made (one a day, posted 12:00 PM Pacific, made days ahead)
 
-Channel: AimedLiving. Illustrated animation, 15-45 seconds (What if stories 60-80; Default Male Voice; the stick figure format has no narrator), for a general audience.
+Channel: AimedLiving. Illustrated animation, 15-45 seconds (What if stories 60-80; Default Male Voice; every video is narrated), for a general audience.
 
 ## Voices (owner, 2026-12-27)
 - **Max** (the default for every video): `default_male_voice.flac`, `kit.EMOTION` .45, 3% faster and higher (both built into `kit.py`; do not override `kit.VOICE`, `kit.PITCH` or `kit.EMOTION`).
 - Use another saved voice only when the owner tells you to, for the videos he names. This replaces any older note about other narrators.
 
-## 3D style (owner, 2026-12-27: every new video, every format, until he says otherwise)
-Owner feedback on 003: eyes keep one size (no squinting or blinking); whatever the narrator says a character does must be shown happening; the premise must be clear in the first line.
-Picture is built in three.js, not flat cairo. Start from `three001/scene.html` (toon shading, ink outlines, lit sets, moving camera, particles, captions) and write a new scene file per episode in `three001/`, with new characters and sets; render with `three001/shoot.js` (usage at its top). This replaces the flat drawing in the format notes below; their story, pacing, caption and check rules still apply. Stick figures and What if stories are 3D too.
-- Narrated: run `kit.run` with a plain `draw` to record and verify the voice, take word times from `NAME.wav.json`, then render the 3D scene with that mp4 as `voice.mp4` (audio is copied, so it stays verified). Caption text and times go in the scene.
-- Stick figures (silent): make the sound track with `stick.soundtrack`, wrap it in an mp4 of the video's length, and use it as `voice.mp4`.
-- Music, if any, is mixed afterwards and re-checked (see `three001/music.py`).
-- Look at stills across every beat before the full render. Rendering is about 0.5 s a frame (a 60 s video is about 15 minutes); run it with nohup.
-- If a 3D scene can't be made to pass the quality gate, say so in the report instead of posting a weak one.
+## How to build a video (owner, 2026-12-27: every video, every format, in Original Animation Style)
+`os/kit.js` is the style: posable people and animals (`figure()`), sets, camera shots, hook title, one-word captions. Per episode write `episodes/NNN_os.py` (LINES, KEYS, SFX) and `os/NNN.html` (copy 002.html for a story, 003.html for what-if, 004.html for animals), then:
+`env/bin/python os/make.py NNN voice` (Max records and every word is checked), look at stills (`cd os; bash st.sh NNN 0 3 6 ...` then open sheet.jpg), `env/bin/python os/make.py NNN video` (renders, adds quiet music and effects, re-checks every word; must print `PROBLEMS []`). Output: videos/NNN_os.mp4 and videos/NNN_cover.jpg. Run one job at a time (2 CPU cores). Every format is narrated by Max; there are no stick figures and no silent videos any more. People replace stick figures; animals stay animals. three001/, three003/, three004/ and stick.py are older styles.
 
 ## Formats (variety, not a fixed cycle; read RESEARCH.md first)
 
@@ -27,7 +22,7 @@ Owner's order (2026-12-26): chefs on 2026-12-30, fruit story on 2026-12-31. Afte
 - **Picture riddle**: emoji-style clues for foods, places or idioms (draw them; no movies or brands).
 - **Spot the fake / odd one out**: "One of these is lying", then reveal why.
 - **Tiny crew**: little workers clean up or fix something (a fridge, a phone, a body). Facts must be sourced; no health advice.
-- **Stick figures** (owner approved 2026-12-26, "that's actually really good"): no narrator. Copy the technique of `episodes/stick_example.py` using `stick.py` (poses, rig, sounds, `render`), but write a new story, set and gags every time; never reuse the pizza story. Cast in CAST.md; new figures are welcome if they look original. Never copy another creator's characters (no Alan Becker colour cast or ringed head), worlds (no Minecraft) or stories. Style: fixed camera, one detailed stage with the floor low, smooth bent limbs, posture shows mood, an empty beat before a gag, the action in a few frames with fading smear copies, shake and impact star, a held reaction, a loopable or "THE END?" finish. Short title box only, no captions. Checks, instead of narration: look at `sheet` stills at every story beat, then at frame strips of the fastest actions (ffmpeg tile), and fix anything floating, clipped, hidden or confusing before rendering the final. New poses go in stick.py.
+- **Comedy stories** (was stick figures): a short slapstick gag with people, narrated by Max. New story, set and gags every time; never copy another creator's characters or stories.
 - **What if story** (owner approved 2026-12-26): see its section below.
 - **Mini story**: a character mid-trouble, one twist, 25-35s.
 - **Visual gag**: setup, escalation, twist, few words.
@@ -55,7 +50,7 @@ Every video is new: a new topic, story or set of dishes, and a new title. Check 
    Never loosen or skip the check, and never publish a narrated video that didn't print "narration verified". Missing a day is better than posting a bad one.
 5. Copy the shape of `episodes/001_octopus.py` into a new `episodes/NNN_name.py`: LINES, `draw(x, t, S, say)`, `run(name, LINES, draw, keys)`.
    Draw new artwork, setting, colors and motion for this episode (recurring characters keep their look). Never reskin an old episode: YouTube does not pay for templated videos.
-   No known characters, logos, or copied artwork. Keep important art above y=1400; captions sit at y=1500.
+   No known characters, logos, or copied artwork. Keep important art above y=1400; captions sit at y=1430.
 6. Run it with `env/bin/python episodes/NNN_name.py stills`, look at the picture, fix problems, then run it without `stills`. Recording takes several minutes.
 7. Add a line to LOG.md (date, number, format, topic or dishes or plot, title, source links for facts). Commit and push to the default branch.
 8. Buffer: upload_asset with url `https://raw.githubusercontent.com/joeb43273-create/daily-shorts/<commit sha>/videos/NNN_name.mp4`, wait until ready.
