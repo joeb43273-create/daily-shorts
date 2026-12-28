@@ -7,6 +7,9 @@ Channel: AimedLiving. Illustrated animation, 15-45 seconds (What if stories 60-8
 - Use another saved voice only when the owner tells you to, for the videos he names. This replaces any older note about other narrators.
 
 ## How to build a video (owner, 2026-12-27: every video, every format, in Original Animation Style)
+
+- ONE mouth at a time per character (owner, 2026-12-27). Round open mouth or lined mouth, never both. Check stills where someone talks or is happy.
+- Sped-up "Town narrator": only when the owner asks (asked for "What if", 003). Set `VOICE = 'town'` in the episode file; os/make.py handles it. Max stays the default.
 `os/kit.js` is the style: posable people and animals (`figure()`), sets, camera shots, hook title, one-word captions. Per episode write `episodes/NNN_os.py` (LINES, KEYS, SFX) and `os/NNN.html` (copy 002.html for a story, 003.html for what-if, 004.html for animals), then:
 `env/bin/python os/make.py NNN voice` (Max records and every word is checked), look at stills (`cd os; bash st.sh NNN 0 3 6 ...` then open sheet.jpg), `env/bin/python os/make.py NNN video` (renders, adds quiet music and effects, re-checks every word; must print `PROBLEMS []`). Output: videos/NNN_os.mp4 and videos/NNN_cover.jpg. Run one job at a time (2 CPU cores). Every format is narrated by Max; there are no stick figures and no silent videos any more. People replace stick figures; animals stay animals. three001/, three003/, three004/ and stick.py are older styles.
 

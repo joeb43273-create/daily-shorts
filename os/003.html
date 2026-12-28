@@ -85,7 +85,7 @@ const shots=[
  [S[6],(t,u)=>{bench.visible=true;at(old,.4,-.1);old.pose('worried','down','down',{sit:true});at(you,-1.6,1.5,.6);you.pose('shocked','down','out',{t});return[C(mix(15,11.5,u),3,0,2),parks(DUSK,.8)]}],
  [w('and',6),(t,u)=>{bench.visible=true;at(old,0,-.1,Math.sin(t*3)*.25);old.pose('sly','down',t%1<.5?'up':'down',{sit:true,t});return[C(mix(9.5,8,u),2.5,0,2.1),parks(DUSK,.8)]}],
  [S[7],(t,u)=>{bench.visible=true;at(old,0,-.1);old.pose('worried','down','chin',{sit:true,t,talk:true});return[C(mix(7.5,6.4,u),2.6,0,2.35),parks(DUSK,.8)]}],
- [w('my',7),(t,u)=>{showClock(3.2,u*40,u*480);bench.visible=true;at(old,0,-.1);old.pose('worried','down','down',{sit:true});return[C(13,3,0,2.8),parks(DUSK,.8),'30 YEARS']}],
+ [w('my',7),(t,u)=>{showClock(3.2,u*40,u*480);bench.visible=true;at(old,0,-.1);old.pose('worried','down','down',{sit:true});return[C(13,3,0,2.8),parks(DUSK,.8),'60 YEARS']}],
  [S[8],(t,u)=>{bench.visible=true;at(you,-.85,-.1,.2);at(old,.85,-.1,-.2);you.pose('worried','down','down',{sit:true});old.pose('sly','down','out',{sit:true,t,talk:true});return[C(mix(13,12,u),2.8,0,2.4),parks(DUSK,.8),t<w('to',8)?'DO ANYTHING = DOUBLE':'SIT STILL = IT ENDS']}],
  [w('to',8),(t,u)=>{bench.visible=true;at(you,0,-.1);you.pose('worried','down','down',{sit:true});return[C(mix(9,7.5,u),2.4,0,1.9),parks(DUSK,.8),'SIT STILL = IT ENDS']}],
  [S[9],(t,u)=>{calendar.visible=true;calendar.position.set(0,3.1,-.8);calendar.rotation.y=Math.sin(u*3)*.15;calDraw(Math.round(1+21*sm(0,.6,u)));at(you,-1,1.2,.25,0,.78);you.pose('shocked','down','down',{t});return[C(mix(12,10.5,u),2.8,0,2.6),rooms(0x6a5ad0)]}],

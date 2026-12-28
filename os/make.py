@@ -18,6 +18,14 @@ if step == 'voice' and getattr(E, 'VOICE', '') == 'town':   # owner's sped-up "I
         a, sr, p = base(text); k = 1.22/1.03*1.15
         return librosa.resample(a, orig_sr=round(sr*k), target_sr=sr), sr, p*k
     kit.record = town
+    import soundfile as sf
+    words_at = kit.align
+    def slowed(wav, words):   # the word timer fails on the fast voice, so time a copy slowed back to natural speed
+        k = 1.22/1.03*1.15; x, sr = librosa.load(wav, sr=None); tmp = wav+'.slow.wav'
+        sf.write(tmp, librosa.resample(x, orig_sr=sr, target_sr=round(sr*k)), sr)
+        seg = words_at(tmp, words); os.remove(tmp)
+        return [(a/k, b/k) for a, b in seg]
+    kit.align = slowed
 name, cut, timing = f'{ep}_os_voice', f'{ROOT}/{ep}_os_cut.m4a', f'{ROOT}/os/{ep}.timing.js'
 if step == 'voice':
     def plain(x, t, S, say): x.set_source_rgb(0, 0, 0); x.paint()
