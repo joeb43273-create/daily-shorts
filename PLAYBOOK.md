@@ -70,6 +70,15 @@ Default Male Voice (`default_male_voice.flac`): "Greggy", Unmute Voice Donation 
 
 Studying reference videos: only when the owner asks in a chat. What worked was the built-in browser in the owner's desktop app, signed out, stepping through the video frame by frame (the cloud browser showed "Video unavailable").
 
+## Story shorts (owner, 2026-12-27: from a tutorial video he shared)
+Format "story": a surprising story told by original cartoon people across several places.
+1. List 10 original ideas, pick the strongest (when the owner is in the chat, let him pick). True stories need two reliable sources.
+2. 20-30 s: hook line, a turn every few seconds, payoff, loop.
+3. Voice: Max (free). Never ElevenLabs or any paid tool.
+4. Picture: people from `three001/cast.js` (poses and moods; eyes never change size), at least 3 sets, a new shot every 2-3 s (wide, close-up, reaction), the set blurred behind the people, word captions. `three001/style_test.html` shows the technique. Every action the narrator names is shown.
+5. Music and sound effects quiet, under the voice; re-check the words after mixing.
+Never copy another creator's characters (including round white-head stick people), sets or scripts, and don't buy or download their files.
+
 ## Retention rules (owner, 2026-12-27: apply to every new video)
 These add to the quality gate below. Check each one before scheduling.
 1. Hook: the first frame and first line open on action or trouble ("This octopus's main heart just stopped"), never on stock trivia ("X has three hearts"). 3-5 words of bold on-screen text, inside the safe zone, not covering the thing it names.

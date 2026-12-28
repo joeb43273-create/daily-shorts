@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+import {person,solid} from './cast.js';
+const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});gl.setSize(1080,1920);
+const back=new T.Scene(),front=new T.Scene(),cam=new T.PerspectiveCamera(34,1080/1920,.1,100);
+for(const s of[back,front]){s.add(new T.HemisphereLight(0xfff4e0,0x5a4a70,1.6));const d=new T.DirectionalLight(0xffffff,1.8);d.position.set(4,8,6);s.add(d)}
+/* set: a street with a bakery, blurred so the people stand out */
+const box=(w,h,d,c,x,y,z)=>back.add(solid(new T.BoxGeometry(w,h,d),c,x,y,z));
+box(40,.4,40,0xd9b38c,0,-.2,-8);
+[[-6,0xe2725b,7],[-2.2,0xf3c969,6],[1.8,0x6fb7b0,8],[5.8,0xc98bb9,6.5]].forEach(([x,c,h])=>{box(3.7,h,2,c,x,h/2,-7);
+ for(let y=2.6;y<h-.6;y+=1.7)for(const dx of[-.9,.9])box(.8,1,.15,0xfff1c9,x+dx,y,-5.95);box(1.2,1.9,.15,0x6b3f2a,x,.95,-5.95)});
+for(let i=0;i<8;i++)box(.55,.35,1.2,i%2?0xffffff:0xd94a4a,-4.1+i*.55,2.35,-5.4);
+const baker=person({shirt:0xffffff,hat:'chef'}),kid=person({skin:0xc98a62,shirt:0x3fa66a,hat:'cap'}),rich=person({skin:0xf6cda8,shirt:0x6b4fa0,hat:'top'});
+const people=[baker,kid,rich];people.forEach(p=>front.add(p.group));
+const bread=solid(new T.CapsuleGeometry(.22,.7,8,20),0xd9903f,0,1.2,.75);bread.rotation.z=1.35;front.add(bread);
+const out=document.getElementById('out').getContext('2d');
+function text(s,y,size,c){out.font=`900 ${size}px Inter,"DejaVu Sans",sans-serif`;out.textAlign='center';out.textBaseline='middle';out.lineJoin='round';out.lineWidth=size*.22;out.strokeStyle='#141024';out.strokeText(s,540,y);out.fillStyle=c;out.fillText(s,540,y)}
+/* three test shots: wide, close-up, reaction */
+window.render=t=>{const shot=Math.floor(t)%3;
+ baker.group.visible=shot!==1;rich.group.visible=shot!==0;bread.visible=shot===0;
+ if(shot===0){baker.group.position.set(-.8,0,0);baker.group.rotation.y=.2;baker.pose('shocked',2.5,2.5);kid.group.position.set(1,0,.4);kid.group.rotation.y=-.35;kid.pose('sly',.3,1.2);bread.position.set(1.15,1.1,1.1);cam.position.set(0,2.6,11);cam.lookAt(0,1.9,0)}
+ if(shot===1){kid.group.position.set(0,0,0);kid.group.rotation.y=.15;kid.pose('sly',.3,2.3);rich.group.position.set(2.2,0,-2);rich.pose('angry');cam.position.set(.2,2.3,6.2);cam.lookAt(.2,1.95,0)}
+ if(shot===2){baker.group.position.set(-1.15,0,0);baker.group.rotation.y=.35;baker.pose('angry',.9,2.2);rich.group.position.set(1.1,0,0);rich.group.rotation.y=-.35;rich.pose('happy',.25,2.7);kid.group.position.set(0,0,-2.2);kid.pose('sad');cam.position.set(0,2.9,10.5);cam.lookAt(0,1.9,0)}
+ gl.setClearColor(0x8ed0f5,1);gl.render(back,cam);out.filter='blur(7px)';out.drawImage(gl.domElement,0,0);out.filter='none';
+ gl.setClearColor(0x000000,0);gl.render(front,cam);out.drawImage(gl.domElement,0,0);
+ if(shot===0){text('THE BREAD',300,120,'#fff');text('IS FAKE',435,120,'#ffd83d')}
+ text(['the baker screamed','I only took one','you owe me'][shot],1500,82,'#fff');
+ return document.getElementById('out').toDataURL('image/jpeg',.93)};
+window.ready=true;
+</script>
