@@ -1,6 +1,6 @@
 LINES = [
     'What if time froze for everyone on Earth, except you?',
-    'It starts at midnight. The first night, it only lasts one minute. The whole world is frozen, and only you can move.',
+    'It starts at midnight. The first night, it only lasts one minute.',
     'So you eat a cookie. Nobody sees. Best minute of your life!',
     'The next night, time stops for two minutes. Then four. Then eight. It keeps doubling.',
     "By day eleven, you get seventeen hours all to yourself. You learn the drums. You fix the fence. People think you're magic.",
@@ -15,4 +15,5 @@ LINES = [
     'He can move too. He is four years old. He has never sat still in his life.',
 ]
 KEYS = 'midnight everyone except minute frozen cookie drums magic footprints bench thirty twice still floorboards clock brother mom four'
+VOICE = 'town'   # owner: the sped-up "In this town" narrator for What if
 SFX = [("except","whoosh"),("frozen","thud"),("cookie","pop"),("doubling","ding"),("drums","thud"),("magic","ding"),("footprints","thud"),("twice","ding"),("clock","ding"),("why","whoosh")]

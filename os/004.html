@@ -16,7 +16,7 @@ const TOP=1.17;
 function chef(fur,coat,kind){const animal={bear:{mouthY:-.42,mouthZ:.93,build(h){for(const d of[-1,1]){mk(h,new T.SphereGeometry(.27,24,16),fur,d*.62,.55,0);ball(h,.14,toon(0xf0b088),d*.62,.55,.22,[1,1,.5])}
    ball(h,.36,toon(0xf2cfa0),0,-.34,.62,[1.15,.85,.75]);ball(h,.11,toon(0x2a1410),0,-.18,.9,[1.3,.9,.8])}},
   fox:{mouthY:-.43,mouthZ:.95,build(h){for(const d of[-1,1]){cone(h,.3,.75,fur,d*.55,.72,0).rotation.z=-d*.5;cone(h,.15,.45,0xffe0d0,d*.55,.7,.2,0).rotation.z=-d*.5;ball(h,.27,toon(0xfff6ea),d*.34,-.38,.52,[1.15,.75,.75]);cone(h,.17,.45,0xfff6ea,d*.76,-.34,.2).rotation.z=-d*1.9}
-   const n=cone(h,.27,.45,0xfff6ea,0,-.28,.8);n.rotation.x=Math.PI/2;ball(h,.1,toon(0x2a1410),0,-.24,1.04)}},
+   const n=cone(h,.27,.45,0xfff6ea,0,-.28,.8);n.rotation.x=Math.PI/2;ball(h,.1,toon(0x2a1410),0,-.22,1.04,[1.55,.8,.8])}},
   panda:{mouthY:-.43,mouthZ:.93,patch:toon(0x26222c),paw:0x26222c,build(h){for(const d of[-1,1])mk(h,new T.SphereGeometry(.29,24,16),0x26222c,d*.6,.58,0);ball(h,.3,toon(0xffffff),0,-.36,.62,[1.2,.8,.75]);ball(h,.11,toon(0x26222c),0,-.21,.86,[1.4,.9,.8])}},
   owl:{mouthY:-.5,mouthZ:.78,bigEyes:0xe89a20,build(h){for(const d of[-1,1]){ball(h,.37,toon(0xfbe6c4),d*.27,.02,.5,[1,1.05,.5]);cone(h,.2,.55,fur,d*.6,.68,0).rotation.z=-d*.75}cone(h,.13,.34,0xf2a12c,0,-.24,.84).rotation.x=2.7}}}[kind];
  const f=figure({coat,tie:0xd83a35,hat:'chef',skin:fur,animal});f.g.position.set(0,0,-.3);return f}

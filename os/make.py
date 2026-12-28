@@ -9,6 +9,15 @@ spec = importlib.util.spec_from_file_location('ep', f'{ROOT}/episodes/{ep}_os.py
 if not os.path.exists(f'{ROOT}/os/node_modules/three'):   # fresh machine
     subprocess.run(['npm', 'i', 'three@0.170'], cwd=f'{ROOT}/three001', check=True)
     if not os.path.lexists(f'{ROOT}/os/node_modules'): os.symlink('../three001/node_modules', f'{ROOT}/os/node_modules')
+if step == 'voice' and getattr(E, 'VOICE', '') == 'town':   # owner's sped-up "In this town" narrator: faster and higher together
+    import librosa
+    from huggingface_hub import hf_hub_download
+    kit.VOICE = os.path.relpath(hf_hub_download('kyutai/tts-voices', 'voice-donations/BrokenHypocrite.wav'), ROOT)
+    kit.EMOTION, kit.PITCH, base = .35, (135, 240), kit.record
+    def town(text):
+        a, sr, p = base(text); k = 1.22/1.03*1.15
+        return librosa.resample(a, orig_sr=round(sr*k), target_sr=sr), sr, p*k
+    kit.record = town
 name, cut, timing = f'{ep}_os_voice', f'{ROOT}/{ep}_os_cut.m4a', f'{ROOT}/os/{ep}.timing.js'
 if step == 'voice':
     def plain(x, t, S, say): x.set_source_rgb(0, 0, 0); x.paint()

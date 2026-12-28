@@ -51,7 +51,7 @@ export function figure({coat=0x23305c,tie,hat,hatColor=0x2b2430,stache,skin=0xfd
  /* mood: happy sly worried angry shocked. l/r: an ARMS name or [[elbow],[hand]] as for the right side. o: {talk, walk, t} */
  function pose(mood='happy',l='down',r='down',o={}){const t=o.t||0;
   brows.forEach((b,i)=>{const d=i?1:-1;b.rotation.z=Math.PI/2+d*({happy:.03,sly:-.22,worried:.4,angry:-.45,shocked:.05}[mood]);b.position.y=mood==='shocked'?.34:mood==='sly'&&i?.33:.25});
-  const talking=o.talk&&Math.sin(t*19)>-.1;open.visible=mood==='shocked'||talking;open.scale.setScalar(mood==='shocked'?1.15:.75);open.scale.z=.45;
+  const talking=!!o.talk&&Math.sin(t*19)>-.1;open.visible=mood==='shocked'||talking;open.scale.setScalar(mood==='shocked'?1.15:.75);open.scale.z=.45;
   const down=mood==='worried'||mood==='angry';smile.visible=!open.visible;smile.rotation.z=down?0:Math.PI+(mood==='sly'?.35:0);smile.position.set(0,down?my-.12:my,mz);
   [l,r].forEach((a,i)=>{const{set,hand,d}=arms[i],[e,h]=(ARMS[a]||a).map(v=>[v[0]*d,v[1],v[2]]);set([[d*.26,1.68,0],e,h]);hand.position.set(...h)});
   legs.forEach(({set,foot,d})=>{if(o.sit){set([[d*.17,.9,0],[d*.22,.86,.55],[d*.24,.08,.62]]);foot.position.set(d*.27,.07,.7);return}const s=o.walk?Math.sin(t*11+(d>0?Math.PI:0)):0,fy=Math.max(0,s)*.22,fz=s*.3;set([[d*.17,.95,0],[d*.2,.52+fy*.4,.03+fz*.5],[d*.24,.08+fy,fz]]);foot.position.set(d*.27,.07+fy,.07+fz)})}
