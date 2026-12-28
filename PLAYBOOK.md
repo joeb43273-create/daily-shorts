@@ -1,6 +1,6 @@
 # Daily Shorts: how each episode is made (one a day, posted 12:00 PM Pacific, made days ahead)
 
-Channel: AimedLiving. Illustrated animation, 15-45 seconds (What if stories 60-80; Default Male Voice; every video is narrated), for a general audience.
+Channel: AimedLiving. Illustrated animation, aim 20-40 seconds, longer only if the story needs it (owner, 2026-12-27; no one-minute minimum). Every video is narrated, for a general audience.
 
 ## Voices (owner, 2026-12-27)
 - **Max** (the default for every video): `default_male_voice.flac`, `kit.EMOTION` .45, 3% faster and higher (both built into `kit.py`; do not override `kit.VOICE`, `kit.PITCH` or `kit.EMOTION`).
@@ -9,7 +9,7 @@ Channel: AimedLiving. Illustrated animation, 15-45 seconds (What if stories 60-8
 ## How to build a video (owner, 2026-12-27: every video, every format, in Original Animation Style)
 
 - ONE mouth at a time per character (owner, 2026-12-27). Round open mouth or lined mouth, never both. Check stills where someone talks or is happy.
-- Sped-up "Town narrator": only when the owner asks (asked for "What if", 003). Set `VOICE = 'town'` in the episode file; os/make.py handles it. Max stays the default.
+- Voice (owner, 2026-12-27): Max for videos up to 40 s. Longer than 40 s uses the faster sped-up "Town narrator". Set `VOICE = 'town'` in the episode file; os/make.py handles it.
 `os/kit.js` is the style: posable people and animals (`figure()`), sets, camera shots, hook title, one-word captions. Per episode write `episodes/NNN_os.py` (LINES, KEYS, SFX) and `os/NNN.html` (copy 002.html for a story, 003.html for what-if, 004.html for animals), then:
 `env/bin/python os/make.py NNN voice` (Max records and every word is checked), look at stills (`cd os; bash st.sh NNN 0 3 6 ...` then open sheet.jpg), `env/bin/python os/make.py NNN video` (renders, adds quiet music and effects, re-checks every word; must print `PROBLEMS []`). Output: videos/NNN_os.mp4 and videos/NNN_cover.jpg. Run one job at a time (2 CPU cores). Every format is narrated by Max; there are no stick figures and no silent videos any more. People replace stick figures; animals stay animals. three001/, three003/, three004/ and stick.py are older styles.
 
@@ -115,7 +115,7 @@ One Short a day at 12:00 PM America/Los_Angeles (Buffer's free plan allows one p
 Already scheduled: 001 on 12-27, 002 on 12-28, 003 on 12-29. Make nothing for those days.
 
 ## Format: "What if" story (owner approved 2026-12-26 for daily posts)
-Copy the technique of `episodes/003_extra_minute.py` (60-80 s; style sheet in RESEARCH.md) with a new story, sets and characters every time.
+Copy the technique of `episodes/003_extra_minute.py` (now 20-40 s if the story allows; style sheet in RESEARCH.md) with a new story, sets and characters every time.
 Voice: Max, like every video (see Voices). Checks run line by line on the finished file; keep music under -29 dB relative and mute it where a check fails.
 
 ## TikTok (owner asked 2026-12-26; active once a TikTok channel is connected in Buffer)
