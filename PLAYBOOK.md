@@ -70,6 +70,21 @@ Default Male Voice (`default_male_voice.flac`): "Greggy", Unmute Voice Donation 
 
 Studying reference videos: only when the owner asks in a chat. What worked was the built-in browser in the owner's desktop app, signed out, stepping through the video frame by frame (the cloud browser showed "Video unavailable").
 
+## Retention rules (owner, 2026-12-27: apply to every new video)
+These add to the quality gate below. Check each one before scheduling.
+1. Hook: the first frame and first line open on action or trouble ("This octopus's main heart just stopped"), never on stock trivia ("X has three hearts"). 3-5 words of bold on-screen text, inside the safe zone, not covering the thing it names.
+2. Order for suspense: hook, then the twist, then the biggest surprise last. No textbook wrap-up ending.
+3. Script like an excited friend: urgent, conversational, no flat list of facts. Keep Max's settings.
+4. No dead air: `holds={n: -.16 for n in range(len(LINES))}` and trim the silent head and tail.
+5. A new camera shot or visual change every 2-3 seconds.
+6. Loop: the last line runs grammatically into the first, and the last frame matches the first. Chefs keep their "Comment who you pick!" ending.
+7. Outside advice (another AI, a video) can be wrong: check every fact in it (on 001 it said two hearts stop; only one does).
+
+## Thumbnail (every video)
+- Frame 1 is the thumbnail on all platforms: subject huge and in trouble, 3-5 bold words, readable at phone size, inside the middle 2:3 of the frame (grids crop top and bottom).
+- Pick that frame with `assets[].video.metadata.thumbnailOffset` (milliseconds) in `create_post`; check the post with get_post. Buffer takes no separate thumbnail image.
+- Also save it as `videos/NNN_cover.jpg` (1080x1920) so the owner can upload it in YouTube Studio if he wants.
+
 ## Quality gate (every video, every format, no exceptions)
 Sources and confidence are in RESEARCH.md. Do not schedule a video until all of these pass.
 1. Frame 1 is the cover: the subject mid-action or in trouble, huge, eyes open, no wasted space, no title card, logo or intro. Short on-screen text only if it adds to the picture.
@@ -89,8 +104,7 @@ Already scheduled: 001 on 12-27, 002 on 12-28, 003 on 12-29. Make nothing for th
 
 ## Format: "What if" story (owner approved 2026-12-26 for daily posts)
 Copy the technique of `episodes/003_extra_minute.py` (60-80 s; style sheet in RESEARCH.md) with a new story, sets and characters every time.
-Voice: `narrator_deep.flac` ("Jeremy Q", voice-donations set of kyutai/tts-voices), pitch range (75,185). Checks run line by line on the finished file; keep music under -29 dB relative and mute it where a check fails.
-Accent: every take must pass `speech.foreign` (at most 0.2 British, Australian or Indian); `kit.narrate` rejects and re-records. Episode 003 3D also uses `kit.EMOTION = .55`.
+Voice: Max, like every video (see Voices). Checks run line by line on the finished file; keep music under -29 dB relative and mute it where a check fails.
 
 ## TikTok (owner asked 2026-12-26; active once a TikTok channel is connected in Buffer)
 Same video, same day, 12:00 PM Pacific, on the TikTok channel: schedulingType automatic, metadata.tiktok.isAiGenerated true, caption = YouTube title and description, at most 5 hashtags. Buffer free: 10 queued posts per channel.
