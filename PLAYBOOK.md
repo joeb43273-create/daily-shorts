@@ -70,6 +70,9 @@ Default Male Voice (`default_male_voice.flac`): "Greggy", Unmute Voice Donation 
 
 Studying reference videos: only when the owner asks in a chat. What worked was the built-in browser in the owner's desktop app, signed out, stepping through the video frame by frame (the cloud browser showed "Video unavailable").
 
+## Default look: Original Animation Style (owner, 2026-12-27)
+The toon bean people in `three001/cast.js`, shown in `three001/style_test.html`. It is the default for every video. Use another look only when the owner asks for it for a video.
+
 ## Story shorts (owner, 2026-12-27: from a tutorial video he shared)
 Format "story": a surprising story told by original cartoon people across several places.
 1. List 10 original ideas, pick the strongest (when the owner is in the chat, let him pick). True stories need two reliable sources.
