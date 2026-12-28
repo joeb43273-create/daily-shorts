@@ -70,17 +70,19 @@ Default Male Voice (`default_male_voice.flac`): "Greggy", Unmute Voice Donation 
 
 Studying reference videos: only when the owner asks in a chat. What worked was the built-in browser in the owner's desktop app, signed out, stepping through the video frame by frame (the cloud browser showed "Video unavailable").
 
-## Default look: Original Animation Style (owner, 2026-12-27)
-The toon bean people in `three001/cast.js`, shown in `three001/style_test.html`. It is the default for every video. Use another look only when the owner asks for it for a video.
+## Animation styles (owner, 2026-12-27; these names replace any earlier use of them)
+- **Original Animation Style** (the default for every video): `three001/original_style.html`. Big round cream heads with dark oval eyes and heavy brows, thin black stick limbs, small coats, hats; detailed warm 3D sets with shadows, blurred behind the figures; one bold white word at a time as the caption. Eyes never change size. Animals and objects keep their own shapes in the same look.
+- **Cartoon Animation Style** (only when the owner asks for it): the toon bean people in `three001/cast.js`, shown in `three001/style_test.html`.
+The general style is used by many channels. The characters, sets and stories must still be our own, never a copy of one channel's.
 
 ## Story shorts (owner, 2026-12-27: from a tutorial video he shared)
 Format "story": a surprising story told by original cartoon people across several places.
 1. List 10 original ideas, pick the strongest (when the owner is in the chat, let him pick). True stories need two reliable sources.
 2. 20-30 s: hook line, a turn every few seconds, payoff, loop.
 3. Voice: Max (free). Never ElevenLabs or any paid tool.
-4. Picture: people from `three001/cast.js` (poses and moods; eyes never change size), at least 3 sets, a new shot every 2-3 s (wide, close-up, reaction), the set blurred behind the people, word captions. `three001/style_test.html` shows the technique. Every action the narrator names is shown.
+4. Picture: figures in the default style (see Animation styles; copy `figure()` from `three001/original_style.html`), at least 3 sets, a new shot every 2-3 s (wide, close-up, reaction), the set blurred behind the people, word captions.  Every action the narrator names is shown.
 5. Music and sound effects quiet, under the voice; re-check the words after mixing.
-Never copy another creator's characters (including round white-head stick people), sets or scripts, and don't buy or download their files.
+Never copy another creator's characters, sets or scripts, and don't buy or download their files.
 
 ## Retention rules (owner, 2026-12-27: apply to every new video)
 These add to the quality gate below. Check each one before scheduling.
