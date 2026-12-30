@@ -1,0 +1,95 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="out" width="1080" height="1920"></canvas>
+<script src="005.timing.js"></script><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import {T,back,front,figure,floor,house,box,cyl,ball,mk,group,toon,INK,sm,mix,canvasTex,text,finish,say,S,D} from './kit.js';
+let seed=23;const R=(a=0,b=1)=>a+(b-a)*((seed=(seed*16807)%2147483647)/2147483647);
+const V=(x,y,z)=>new T.Vector3(x,y,z),cone=(p,r,h,c,x,y,z,ink=.02)=>mk(p,new T.ConeGeometry(r,h,20),c,x,y,z,ink);
+floor('boards',22);
+const sign=(p,w,h,lines,bg,fg,x,y,z)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:canvasTex(512,Math.round(512*h/w),c=>{const H=c.canvas.height;c.fillStyle=bg;c.fillRect(0,0,512,H);c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';
+ lines.forEach((s,i)=>{let px=H/lines.length*.7;c.font=`900 ${px}px Inter,sans-serif`;const tw=c.measureText(s).width;if(tw>470){px*=470/tw;c.font=`900 ${px}px Inter,sans-serif`}c.fillText(s,256,H*(i+.5)/lines.length)})})}));m.position.set(x,y,z);p.add(m);return m};
+/* ---- fruit people ---- */
+const DARK=0x1c1418;
+function penny(){const red=0xe8323f;const f=figure({coat:0x7a5aa6,skin:red,animal:{paw:DARK,mouthY:-.3,mouthZ:.65,build(h){
+  const g=h.children[0].geometry,p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<0){const k=1+y/.78*.26;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}}g.computeVertexNormals();
+  for(const[x,y]of[[-.55,.1],[.55,.1],[-.45,-.22],[.45,-.22],[-.2,.48],[.2,.48],[0,.55],[-.55,.38],[.55,.38],[-.2,-.56],[.22,-.54],[0,.38]]){const k=y<0?1+y/.83*.26:1,z=Math.sqrt(Math.max(0,.66-x*x-y*y*1.1))*.96*k;ball(h,.035,toon(0xffd966),x,y,z+.01,[1,1.5,.6])}
+  for(let i=0;i<7;i++){const a=i/7*6.283,l=cone(h,.17,.6,0x3f9a45,Math.sin(a)*.34,.7,Math.cos(a)*.34);l.rotation.z=-Math.sin(a)*1.25;l.rotation.x=Math.cos(a)*1.25;l.scale.z=.5}
+  cyl(h,.05,.08,.34,0x2f7a36,0,.9,0)}}});
+ f.dab=group(f.head);for(const[x,y,r]of[[.13,-.5,.11],[.23,-.45,.07],[.05,-.55,.07]])ball(f.dab,r,toon(0xfff6e4,{emissive:0x555048}),x,y,.47,[1.2,.85,.7]);return f}
+function lily(){const lem=0xffd42e;return figure({coat:0x268a92,skin:lem,animal:{paw:DARK,mouthZ:.73,build(h){h.children[0].scale.set(1.12,.9,.95);
+  cone(h,.19,.26,lem,0,.76,0);const s=cone(h,.14,.22,lem,-.89,0,0);s.rotation.z=Math.PI/2;const s2=cone(h,.14,.22,lem,.89,0,0);s2.rotation.z=-Math.PI/2;
+  const leaf=ball(h,.26,toon(0x3f9a45),.3,.86,0,[1.35,.4,.7]);leaf.rotation.z=.45}}})}
+const P=penny(),L=lily();
+function cake(p,top){const g=group(p);cyl(g,.56,.56,.34,0xf6c95c,0,.17,0);cyl(g,.57,.57,.07,0xfff6e4,0,.17,0,0);cyl(g,.59,.59,.09,top,0,.37,0);for(let i=0;i<8;i++){const a=i/8*6.283;ball(g,.075,toon(0xfff6e4),Math.sin(a)*.44,.45,Math.cos(a)*.44)}return g}
+/* ---- sets: each has a blurred back group and a sharp front group ---- */
+const set=()=>({b:group(back),f:group(front)});
+const K=set(),St=set(),Lr=set(),N=set();
+/* bakery */
+box(K.b,20,16,.2,0xf2b8a8,0,7,-3.4,0);for(let i=-8;i<=8;i++)for(let j=0;j<4;j++)box(K.b,.62,.46,.06,0xfdf0dc,i*.68+(j%2)*.34,.5+j*.52,-3.26,0);
+box(K.b,2.2,1.9,.1,0x8a5230,-2,4.2,-3.2);box(K.b,1.95,1.65,.12,0x9fd4f2,-2,4.2,-3.18,0);box(K.b,.09,1.65,.14,0x8a5230,-2,4.2,-3.17,0);
+for(const y of[3.3,4.6]){box(K.b,3,.13,.6,0x8a5230,2.2,y,-3);for(let i=0;i<5;i++){const h=R(.35,.65);cyl(K.b,.21,.21,h,[0xe0533f,0xf2c24c,0x4fa3a0,0xfdf3e0,0x8d6ab8][(i+Math.round(y))%5],1+i*.6,y+.07+h/2,-3)}}
+sign(K.f,2,.85,['BAKE CONTEST','TODAY!'],'#fff4d6','#c8252f',.9,3.65,-1.6);
+const table=group(K.f,1,0,.35);cyl(table,.85,.85,.12,0xb4713c,0,1.15,0);cyl(table,.09,.14,1.1,0x8a5230,0,.57,0);cyl(table,.55,.55,.05,0xdfe8f2,0,1.45,0);cyl(table,.07,.2,.25,0xdfe8f2,0,1.32,0);
+sign(table,.8,.3,["PENNY'S"],'#ffffff','#7a5aa6',0,1.14,.87);
+const crumb=(p,x,y,z,r=.07)=>ball(p,r,toon(0xffd23a,{emissive:0x5a4400}),x,y,z,[1.2,.7,1]);
+for(let i=0;i<14;i++)crumb(table,R(-.45,.45),1.5,R(-.3,.35),R(.04,.08));for(let i=0;i<16;i++)crumb(K.f,mix(1.1,3.4,i/15)+R(-.15,.15),.05,mix(1.4,2.2,i/15)+R(-.2,.2),R(.06,.11));
+const fly=[...Array(26)].map(()=>{const m=crumb(K.f,0,0,0,R(.05,.11));return[m,R(-1.6,1.6),R(.5,2.4),R(-.5,1)]});
+/* street */
+house(St.b,-6,-6,3.8,7.4,0xe9b98a,0x9c4436,.45);house(St.b,-2.2,-8.5,3.6,6.4,0xd9d2bb,0x3f6673);house(St.b,1.7,-9,3.6,8.2,0xc97f62,0x5a3f5c);house(St.b,5.6,-6,3.8,6.8,0x9fb3a2,0x7c3f34,-.45);
+for(let i=0;i<22;i++)crumb(St.f,-3+i*.3+R(-.1,.1),.05,.6+Math.sin(i)*.35,R(.07,.12));
+/* Lily's room */
+box(Lr.b,20,16,.2,0x6fb6b0,0,7,-3.4,0);for(let i=-8;i<=8;i++)box(Lr.b,.2,16,.06,0x8fcac0,i*.8,7,-3.27,0);
+for(let i=-7;i<=7;i++){const c=cone(Lr.b,.26,.5,[0xe0533f,0xffd42e,0x7a5aa6,0xfdf3e0][(i+8)%4],i*.5,5.2-.35*Math.cos(i*.45),-3.1);c.rotation.x=Math.PI}
+for(const[x,y,c]of[[-2.3,4.2,0xe8558f],[-1.8,4.7,0x5aa0e8],[2.3,4.5,0xffd42e],[2.7,3.8,0xe8558f]]){ball(Lr.b,.38,toon(c),x,y,-2.6,[1,1.2,1]);box(Lr.b,.02,1.2,.02,0x444444,x,y-1,-2.6,0)}
+box(Lr.b,2.4,.9,.9,0xd87a4a,-2.6,.5,-2.4);box(Lr.b,2.4,1,.3,0xc4683c,-2.6,1.2,-2.8);
+const gift=cake(Lr.f,0xf58ab0);const tag=sign(gift,1.3,.62,['HAPPY BIRTHDAY','PENNY!'],'#ffffff','#d5327a',0,.19,.62);
+for(const x of[-.25,0,.25]){cyl(gift,.028,.028,.3,0x5aa0e8,x,.6,0,0);cone(gift,.055,.14,0xffa42a,x,.82,0,0)}
+/* bedroom at night */
+box(N.b,20,16,.2,0x33406e,0,7,-3.4,0);box(N.b,2,2,.1,0x8a6a50,1.9,4.3,-3.25);box(N.b,1.75,1.75,.12,0x141c3c,1.9,4.3,-3.23,0);ball(N.b,.38,toon(0xfff0b0,{emissive:0x8a7a30}),2.2,4.6,-3.05,[1,1,.3]);
+box(N.f,3.2,.6,1.8,0x8a5230,0,.3,0);box(N.f,3,.3,1.7,0xfdf3e0,0,.72,0);box(N.f,3.3,2,.2,0x8a5230,0,1,-1);box(N.f,1.3,.45,.25,0xffffff,0,1.75,-.8);box(N.f,3.05,.42,.5,0x7a5aa6,0,.92,.9);
+const eaten=cake(N.f,0xfff6e4);const nc=[...Array(18)].map(()=>[crumb(N.f,0,0,0,R(.04,.08)),R(-1,1),R(),R(-.2,.2)]);
+const zz=['z','Z','Z'];
+/* ---- timeline ---- */
+const contest=say('contest'),runs=say('runs'),behind=say('behind'),busted=say('busted'),bday=say('happy'),frost=say('frosting'),sleep=say('sleep'),loop=say('and',3);
+const SHOTS=[
+ [0,K,.3,3.1,11.2,.1,2.55,0,.1],
+ [contest-.25,K,.3,3.5,10.4,0,2.75,-.2,.08],
+ [S[1],K,3.2,3.6,6.8,1.4,1.2,1,.1],
+ [runs-.1,St,.5,2.8,12,.2,2.2,0,.06],
+ [S[2],Lr,-.4,3,11.4,.1,2.4,0,.07],
+ [behind-.05,Lr,5.2,3.6,6.8,.9,2.1,-.2,.08],
+ [busted-.15,Lr,.1,2.8,10,.1,2.4,0,.1],
+ [S[3],Lr,1.6,2.9,8.2,1,2.2,0,.08],
+ [bday-.1,Lr,.55,2,5.6,.55,1.45,.6,.07],
+ [S[4],Lr,-.3,3,11,0,2.4,0,.08],
+ [S[5],Lr,-.95,2.6,8.4,-.95,2.35,0,.08],
+ [frost-.1,Lr,-.95,2.2,4.8,-.95,2.15,.3,.1],
+ [S[6],N,.2,3.2,10.8,0,2.3,0,.08],
+ [sleep-.1,N,-.6,2.9,7.4,0,2.4,0,.1],
+ [loop-.08,K,.3,3.1,11.2,.1,2.55,0,0]];
+window.render=t=>{
+ let j=0;while(j<SHOTS.length-1&&t>=SHOTS[j+1][0])j++;const[a,where,...c]=SHOTS[j];const end=SHOTS[j+1]?.[0]??D;
+ const looped=t>=loop-.08,o=looped?0:t;
+ for(const s of[K,St,Lr,N])s.b.visible=s.f.visible=s===where;
+ P.g.visible=!(where===K&&o>=S[1]&&o<runs);L.g.visible=where===Lr;P.g.rotation.set(0,0,0);P.dab.visible=true;P.dab.scale.setScalar(where===N?1:.65);
+ if(where===K){
+  if(o<S[1]){const h=Math.abs(Math.cos(o*5.5))*.45*Math.max(.25,1-o/3);P.g.position.set(-.95,h,.4);P.g.rotation.y=.25;P.pose('shocked','up','up',{t:o})}
+  else{P.g.position.set(-.2,0,.9);P.g.rotation.y=.75;P.g.rotation.x=.18;P.pose('worried','chin','reach',{t:o})}
+  fly.forEach(([m,x,y,z],i)=>{const u=(o*1.3+.35+i*.013)%1.6;m.visible=o<contest-.25&&u<1;m.position.set(1+x*u,1.6+y*u*2.4-u*u*3,.4+z*u)})}
+ if(where===St){const u=sm(a,end,o);P.g.position.set(mix(-1.1,1.4,u),Math.abs(Math.sin(o*11))*.12,.5);P.g.rotation.y=1.0;P.g.rotation.x=.1;P.pose('angry',[[.8,1.6,.4],[.9,2,.8]],'out',{t:o,walk:true})}
+ if(where===Lr){
+  L.g.position.set(1,0,0);L.g.rotation.y=-.2;P.g.position.set(-.95,0,.2);P.g.rotation.y=.35;
+  gift.visible=true;const give=sm(S[3],S[3]+.6,o);
+  gift.position.set(mix(1.25,.55,give),mix(1.35,1.45,give),mix(-.95,1.15,give));gift.rotation.y=Math.PI*(1-give);
+  if(o<S[3]){const caught=o>=busted-.15;L.pose(caught?'shocked':'sly',[[.75,1.45,-.35],[.4,1.4,-.85]],[[.75,1.45,-.35],[.1,1.35,-.9]],{t:o});P.pose(o>=behind?'angry':'worried','hip',o>=behind?'reach':'down',{t:o})}
+  else if(o<S[4]){L.pose('happy','hold','hold',{t:o});P.pose(o<bday?'shocked':'happy','up','chin',{t:o})}
+  else if(o<S[5]){gift.visible=false;L.pose('worried','chin','down',{t:o});P.pose('worried','down','chin',{t:o})}
+  else{gift.visible=false;L.pose('sly','hip','reach',{t:o});P.g.rotation.y=.05;P.pose(o>=frost?'shocked':'worried','down','down',{t:o});P.dab.scale.setScalar(.65+.7*sm(frost,frost+.25,o))}}
+ if(where===N){const bite=(Math.sin(o*9)+1)/2;P.g.position.set(0,.2,-.1);P.pose('happy',[[.8,1.4,.45],[.3,1.55,.9]],[[.75,1.6,.5],[mix(.3,.08,bite),mix(1.6,2.05,bite),mix(1,.8,bite)]],{t:o,sit:true,talk:true});
+  eaten.position.set(-.15,1.05,1.05);eaten.scale.set(.95,.9,.95);nc.forEach(([m,x,y,z],i)=>{const u=(o*1.1+y)%1;m.position.set(x*.5*u+.1,2-u*1.3,1+z)})}
+ P.dab.position.set(.13,-.5,.47).multiplyScalar(1-P.dab.scale.x);
+ finish(t,SHOTS.map(s=>[s[0],...s.slice(2)]),where===N?{sky:['#1a2250','#4a4a80']}:{});
+ if(t<3||looped){text('HER CAKE',270,140,'#fff',looped?1:1+.14*Math.max(0,1-t*4));text('VANISHED!',420,140,'#ffd83d',looped?1:1+.14*Math.max(0,1-t*4))}
+ if(where===N)zz.forEach((s,i)=>{const p=(t*.6+i/3)%1;text(s,720-p*260,60+p*60,'#bfd4ff',1,730+p*140+i*20)});
+ return document.getElementById('out').toDataURL('image/jpeg',.93)};
+window.ready=true;
+</script>

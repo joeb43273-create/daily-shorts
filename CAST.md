@@ -11,6 +11,8 @@ Characters only. Dishes, plots and scripts from the unposted previews must not b
 | Penny | `person(x,(.93,.14,.22),(.45,.35,.75),t,'berry',mood,mouth,look,tear)` | Strawberry, purple top. Hard-working baker. |
 | Lily | `person(x,(1,.82,.12),(.15,.55,.6),t,'lemon',mood,mouth,look)` | Lemon, teal top. Penny's friend and rival. |
 
+Original Animation Style versions of Penny and Lily (fruit heads on `figure()`): `os/005.html`.
+
 Chefs are centred on x=540 with the head near y=710. `person` is drawn with the head at the origin. mood: happy, sad, proud.
 
 ## Stick figures (drawn by `figure` in stick.py)
