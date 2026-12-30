@@ -1,0 +1,114 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="out" width="1080" height="1920"></canvas>
+<script src="006.timing.js"></script><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import {T,back,front,box,cyl,ball,mk,group,toon,INK,WHITE,sm,mix,text,finish,say,S,D} from './kit.js';
+let seed=61;const R=(a=0,b=1)=>a+(b-a)*((seed=(seed*16807)%2147483647)/2147483647);
+const set=()=>({b:group(back),f:group(front)});
+const Sea=set(),Aus=set(),Des=set(),Line=set();
+function ground(s,c){box(s.b,40,.1,40,c,0,-.07,0,0);const f=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.28}));f.rotation.x=-Math.PI/2;f.position.y=.01;f.receiveShadow=true;s.f.add(f)}
+const eye=(p,x,y,z,r=.085)=>{ball(p,r,INK,x,y,z,[1,1.3,.5]);ball(p,r*.3,WHITE,x+r*.35,y+r*.5,z+r*.55)};
+const tube=(p,pts,r,c,ink=.02)=>mk(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v))),24,r,10),c,0,0,0,ink);
+const blob=(p,r,c,x,y,z,s=[1,1,1],ink=.03)=>{const m=mk(p,new T.SphereGeometry(r,32,22),c,x,y,z,ink);m.scale.set(...s);return m};
+/* peacock mantis shrimp, centre of body at its group origin, facing right */
+function shrimp(p){const g=group(p);
+ [[-1.25,-.35,.26],[-.93,-.22,.33],[-.58,-.08,.4],[-.2,.06,.46],[.22,.2,.5]].forEach(([x,y,r],i)=>{blob(g,r,i%2?0x2f9e6a:0x3fbf7a,x,y,0,[.95,1,.85]);for(const d of[-1,1])tube(g,[[x,y-r*.6,d*r*.55],[x+.08,y-r-.2,d*r*.7],[x+.22,y-r-.28,d*r*.7]],.05,0xe5482f,.012)});
+ for(const a of[-.6,0,.6]){const t=blob(g,.3,0x2e7fd0,-1.62,-.42+a*.28,a*.22,[1.25,.45,.6]);t.rotation.z=-a*.5;blob(g,.09,0xf0533a,-1.9,-.42+a*.45,a*.3,[1,1,1],.012)}
+ blob(g,.48,0x34b37e,.6,.42,0,[1,1.05,.9]);
+ for(const d of[-1,1]){cyl(g,.07,.09,.42,0x2f9e6a,.62+d*.2,1.0,.2,.015);blob(g,.21,0xc86bd0,.62+d*.24,1.3,.22);eye(g,.62+d*.24,1.3,.43,.08);
+  tube(g,[[.8,.75,d*.2],[1.35,1.35,d*.45],[1.3,1.95,d*.6]],.028,0xf6a13a,.01);const f=blob(g,.26,0xf6a13a,.95+d*.1,.62,d*.45,[1.2,.5,.3]);f.rotation.z=.7}
+ const arm=group(g,.55,.05,.45);tube(arm,[[0,0,0],[.3,-.3,.1],[.45,-.12,.15]],.09,0x2e7fd0);const club=blob(arm,.26,0xf0533a,.55,-.08,.16,[1.25,1,1]);
+ return{g,punch(u){arm.position.x=.55+u*.62;arm.position.y=.05+u*.15;club.scale.set(1.25+u*.2,1,1)}}}
+/* wombat, facing right */
+function wombat(p){const g=group(p),c=0x8a6a52,d=0x5a4234;
+ blob(g,.78,c,-.25,.95,0,[1.25,1,1]);for(const[x,z]of[[-.85,.4],[-.85,-.4],[.25,.45],[.25,-.4]])cyl(g,.18,.2,.55,d,x,.27,z);
+ const h=group(g,.7,1.35,.25);blob(h,.62,c,0,0,0,[1.05,.95,.95]);for(const s of[-1,1]){blob(h,.19,d,s*.42,.52,0,[1,1.15,.6]);blob(h,.1,0xd49a8a,s*.42,.52,.11,[1,1.1,.5],.008);eye(h,s*.26,.1,.56)}
+ blob(h,.23,0x3a2a24,0,-.14,.57,[1.2,.9,.7]);return{g,h}}
+/* camel, facing left, head turned to the viewer */
+function camel(p){const g=group(p),c=0xd9a55c,d=0xb98243;
+ blob(g,.7,c,.2,1.95,0,[1.45,.85,.85]);for(const[x,z]of[[-.45,.32],[-.3,-.3],[.85,.32],[1,-.3]]){tube(g,[[x,1.7,z],[x+.04,.9,z],[x,.12,z]],.11,d);blob(g,.16,d,x,.1,z+.05,[1.2,.6,1.2])}
+ const humps=[[-.25,2.55],[.7,2.55]].map(([x,y])=>blob(g,.45,c,x,y,0,[1,1.25,.85]));
+ tube(g,[[-.55,1.95,0],[-1.05,2.1,.15],[-1.15,2.7,.25],[-1.1,3.15,.3]],.19,c);
+ const h=group(g,-1.12,3.35,.35);blob(h,.4,c,0,0,0,[1,1.1,.9]);blob(h,.29,0xeac187,0,-.3,.2,[1.15,.85,1]);
+ for(const s of[-1,1]){blob(h,.1,d,s*.32,.38,0,[.8,1.5,.6],.012);eye(h,s*.17,.08,.34,.07);ball(h,.035,INK,s*.09,-.24,.5)}
+ const brows=[-1,1].map(s=>{const b=mk(h,new T.CapsuleGeometry(.028,.16,4,8),0x1c1418,s*.17,.27,.34,0);b.rotation.z=Math.PI/2;return b});
+ tube(g,[[1.15,2.0,0],[1.4,1.6,0],[1.35,1.25,0]],.05,d,.012);
+ const inner=humps.map(m=>{const w=group(g,m.position.x,m.position.y+.06,.4);return{w,
+  water:[blob(w,.27,0x49b6ff,0,0,0,[1,1.3,.25],.012),ball(w,.07,WHITE,-.08,.14,.07,[1,1.4,.4])],fat:[[0,0,.2],[-.11,.13,.14],[.12,-.1,.15],[.09,.16,.12],[-.1,-.16,.12]].map(([x,y,r])=>blob(w,r,0xffe58a,x,y,.02,[1,1,.35],.012))}});
+ return{g,h,brows,humps,inner}}
+/* sea */
+ground(Sea,0xd9c08a);
+for(let i=0;i<16;i++){const x=R(-5,5),z=R(-5,-2),c=[0xe8628f,0xf08a3a,0x9b6bd0,0x49b08a][i%4];for(let k=-1;k<2;k++)tube(Sea.b,[[x,0,z],[x+k*.3,R(.6,1.1),z],[x+k*R(.3,.8),R(1.3,2.4),z]],.13,c)}
+for(let i=0;i<9;i++)blob(Sea.b,R(.35,.8),0x6b7f96,R(-5,5),.1,R(-4,-1.5),[1.3,.8,1]);
+const S1=shrimp(Sea.f);S1.g.position.set(-.45,2.25,0);S1.g.scale.setScalar(1.05);
+const bubs=[...Array(34)].map(()=>[ball(Sea.f,R(.05,.19),new T.MeshToonMaterial({color:0xffffff,emissive:0x6fc8ee,transparent:true,opacity:.8}),0,0,0),R(0,6.283),R(.3,1.1),R()]);
+const snail=group(Sea.f);blob(snail,.2,0xf3c9a0,0,-.33,0,[2.4,.7,1]);for(const d of[0,.16]){cyl(snail,.025,.025,.3,0xf3c9a0,.36+d,-.14,.1,.01);eye(snail,.36+d,.04,.14,.05)}
+const shell=group(snail,-.05,0,0);blob(shell,.4,0xc98a55,0,0,0,[1,1,.7]);tube(shell,[...Array(60)].map((_,i)=>{const a=i*.24,r=.34*(1-i/66);return[Math.cos(a)*r,Math.sin(a)*r,.3]}),.035,0x7a4a2c,.008);
+const shards=[...Array(9)].map((_,i)=>{const m=mk(Sea.f,new T.TetrahedronGeometry(R(.14,.24)),i%3?0xc98a55:0xe8b878,0,0,0,.015);return[m,i/9*6.283,R(.7,1.3)]});
+/* outback */
+ground(Aus,0xc9713f);
+for(let i=0;i<8;i++){const x=i*1.5-5+R(-.4,.4),z=R(-7,-4);tube(Aus.b,[[x,0,z],[x+R(-.3,.3),1.6,z],[x+R(-.6,.6),3,z]],.14,0x8a6248);for(let k=0;k<4;k++)blob(Aus.b,R(.45,.8),0x6f9a55,x+R(-.8,.8),R(3,4),z+R(-.3,.3))}
+for(let i=0;i<14;i++)blob(Aus.b,R(.2,.5),0xb3a14f,R(-5,5),.1,R(-3.5,-1.5),[1.4,.8,1]);
+const W1=wombat(Aus.f);W1.g.position.set(.15,0,0);
+const cube=(p)=>box(p,.27,.27,.27,0x6b4a2a,0,0,0,.02);
+const drops=[...Array(5)].map(()=>cube(Aus.f));
+const rock=blob(Aus.f,.55,0x9a8b80,-1.35,.2,1.2,[1.2,.75,1]);const stack=[[-.2,0],[.14,0],[-.03,.28]].map(([x,y])=>{const m=cube(Aus.f);m.position.set(-1.35+x,.75+y,1.45);m.rotation.y=x*2;return m});
+const flag=group(Aus.f,-1.0,.6,1.3);cyl(flag,.03,.03,1,0x5c3626,0,.5,0);box(flag,.45,.28,.04,0xe8323f,.23,.85,0);
+/* desert */
+ground(Des,0xeabf74);
+for(let i=0;i<8;i++)blob(Des.b,R(1.6,3),[0xe0ab5e,0xecc681][i%2],R(-7,7),-.6,R(-10,-6),[2,.75,1],0);
+ball(Des.b,.8,new T.MeshBasicMaterial({color:0xfff3b0}),2,5.3,-8);
+for(const x of[-2.4,2.6]){cyl(Des.b,.2,.2,2,0x4f8a52,x,1,-4);cyl(Des.b,.12,.12,.8,0x4f8a52,x+.45,1.6,-4);cyl(Des.b,.12,.12,.5,0x4f8a52,x+.28,1.25,-4).rotation.z=Math.PI/2}
+const C1=camel(Des.f);
+/* line-up */
+ground(Line,0x7a5a9a);box(Line.b,30,20,.2,0x4a3a78,0,7,-3.5,0);for(let i=-8;i<=8;i++)box(Line.b,.3,20,.05,0x5b4a90,i*.9,7,-3.35,0);
+const LS=shrimp(Line.f),LW=wombat(Line.f),LC=camel(Line.f);
+LS.g.position.set(-.85,3.75,0);LS.g.scale.setScalar(.6);LW.g.position.set(.85,2.75,0);LW.g.scale.setScalar(.65);LC.g.position.set(-.05,.45,0);LC.g.scale.setScalar(.68);
+/* ---- timeline ---- */
+const vapor=say('water'),cubes=say('poops'),full=say('full'),lie=say('lie'),which=say('which'),cracks=say('cracks'),marks=say('cubes',2),fat=say('fat'),loop=say('but',2);
+const count=TMend(3);function TMend(n){return window.TM.filter(q=>q[3]===n).at(-1)[1]}
+const SHOTS=[
+ [0,Sea,.3,2.9,11.3,.05,2.35,0,.12],
+ [vapor-.15,Sea,1.9,2.8,7.4,.8,2.15,0,.1],
+ [S[1],Aus,.4,3,11.6,0,1.9,0,.08],
+ [cubes-.1,Aus,-2.2,2.6,9.4,-.2,1,.3,.08],
+ [S[2],Des,.2,3.2,12,-.05,2.2,0,.07],
+ [full-.15,Des,1,3.4,7.6,.2,2.5,0,.1],
+ [S[3],Line,0,3,11.8,0,2.55,0,.06],
+ [S[4],Sea,-.5,3,10.6,.15,1.9,0,.08],
+ [cracks-.1,Sea,2.2,2.2,6.8,1.15,1.4,.3,.12],
+ [S[5],Aus,.3,3,10.8,-.1,1.7,0,.08],
+ [marks-.15,Aus,-1.1,2.2,7,-1.05,1.1,1,.1],
+ [S[6],Des,-2.3,3.6,8.2,-.55,2.75,0,.1],
+ [fat-.6,Des,.8,3.3,7.2,.25,2.55,0,.1],
+ [S[7],Des,0,3.1,12,-.05,2.3,0,.07],
+ [loop-.08,Sea,.3,2.9,11.3,.05,2.35,0,0]];
+const jab=u=>u<0?0:u<.09?u/.09:Math.max(0,1-(u-.09)/.35);
+window.render=t=>{
+ let j=0;while(j<SHOTS.length-1&&t>=SHOTS[j+1][0])j++;const[a,where]=SHOTS[j];const end=SHOTS[j+1]?.[0]??D;
+ const looped=t>=loop-.08,o=looped?0:t;
+ for(const s of[Sea,Aus,Des,Line])s.b.visible=s.f.visible=s===where;
+ if(where===Sea){const smash=o>=S[4]&&!looped;
+  const u=smash?jab(o-cracks):Math.max(jab((o+.09)%1.25),0);S1.punch(u);S1.g.position.y=2.25+Math.sin(o*4)*.07-(smash?.45:0);S1.g.rotation.z=smash?-.12:Math.sin(o*3)*.03;
+  const broke=smash&&o>=cracks;snail.visible=smash;snail.position.set(1.4,1.15,.5);shell.visible=!broke;
+  shards.forEach(([m,an,r])=>{const k=o-cracks;m.visible=broke;m.position.set(1.35+Math.cos(an)*r*Math.min(k,.7)*1.3,1.15+Math.sin(an)*r*Math.min(k,.7)*1.3-k*k*.25,.8);m.rotation.set(k*4+an,k*3,an)});
+  const phase=smash?Math.max(0,o-cracks):(o+.09)%1.25;
+  bubs.forEach(([m,an,r,s])=>{const v=phase*(1+s)*.9;m.visible=(!smash||o>=cracks)&&v<1.3;m.position.set(1.15+Math.cos(an)*r*(.45+v*.7),(smash?1.25:2.2)+Math.sin(an)*r*(.45+v*.7)+v*.35,.7+s*.3);m.scale.setScalar(Math.max(.05,1.25-v*.7)*(smash?.45:1))})}
+ if(where===Aus){const real=o>=S[5];
+  W1.g.position.set(real?.55:.15,Math.abs(Math.sin(o*7))*.07,0);W1.h.rotation.z=Math.sin(o*3)*.08;rock.visible=real;flag.visible=false;stack.forEach((m,i)=>m.visible=real&&o>=S[5]+.25+i*.3);
+  drops.forEach((m,i)=>{const u=o-cubes-i*.22;m.visible=!real&&u>0;const k=Math.min(1,u/.45);m.position.set(-.95-k*(.2+i*.17),Math.max(.15,.9-k*.75)+Math.abs(Math.sin(k*9))*(1-k)*.3,.35+k*(i%2?.5:.9));m.rotation.set(k*3,i,k*2)})}
+ if(where===Des){const liar=o>=S[6];const f=sm(fat-.05,fat+.3,o);
+  C1.g.position.y=liar&&o<S[7]?0:Math.abs(Math.sin(o*5))*.05;C1.h.rotation.z=liar?Math.sin(o*9)*.08:.04*Math.sin(o*3);
+  C1.brows.forEach((b,i)=>b.rotation.z=Math.PI/2+(i?1:-1)*(liar?.4:0));
+  C1.inner.forEach(({w,water,fat:F})=>{w.visible=o>=full-.15;const showFat=o>=fat;water.forEach(m=>m.visible=!showFat);F.forEach(m=>m.visible=showFat);w.scale.setScalar(showFat?1+.3*(1-f):sm(full-.15,full+.2,o)*(1+.06*Math.sin(o*8)))})}
+ if(where===Line){LS.punch(jab(o%1.1));LS.g.rotation.z=Math.sin(o*5)*.06;LW.g.position.y=2.75+Math.sin(o*5+2)*.07;LC.g.position.y=.45+Math.sin(o*5+4)*.05;LC.inner.forEach(({fat:F})=>F.forEach(m=>m.visible=false))}
+ finish(t,SHOTS.map(s=>[s[0],...s.slice(2)]),{sky:where===Sea?['#0f5d9c','#58c3d6']:where===Aus?['#7fb4e0','#ffd9b0']:where===Des?['#5aa8e6','#ffe2a8']:['#2b2050','#6a4a8a'],blur:close(SHOTS[j])?6:2});
+ if(t<3||looped){const p=looped?1:1+.14*Math.max(0,1-t*4);text('ONE ANIMAL',300,126,'#fff',p);text('IS LYING!',445,140,'#ffd83d',p)}
+ if(where===Line){const n=o-count;if(n<0)text('WHICH ONE?',330,130,'#ffd83d',1+.08*Math.sin(o*12));else{const k=3-Math.min(2,Math.floor(n/.53));text(String(k),330,260,'#ffd83d',1.25-.25*sm(0,.2,n%.53))}
+  text('?',520,150,'#fff',1,130);text('?',900,150,'#fff',1,950)}
+ const stamp=(s,c,y=330)=>text(s,y,150,c,1.15);
+ if(o>=S[4]&&o<S[5])stamp('REAL!','#5cf07a');if(o>=S[5]&&o<S[6])stamp('REAL TOO!','#5cf07a');
+ if(o>=S[6]&&o<fat)stamp('THE LIAR!','#ff5a4f');if(o>=fat&&!looped&&where===Des)stamp('IT\u2019S FAT!','#ffd83d');
+ return document.getElementById('out').toDataURL('image/jpeg',.93)};
+function close(s){return Math.hypot(s[2]-s[5],s[3]-s[6],s[4]-s[7])<9}
+window.ready=true;
+</script>

@@ -29,7 +29,7 @@ if step == 'voice' and getattr(E, 'VOICE', '') == 'town':   # owner's sped-up "I
 name, cut, timing = f'{ep}_os_voice', f'{ROOT}/{ep}_os_cut.m4a', f'{ROOT}/os/{ep}.timing.js'
 if step == 'voice':
     def plain(x, t, S, say): x.set_source_rgb(0, 0, 0); x.paint()
-    kit.run(name, E.LINES, plain, E.KEYS, holds={n: -.16 for n in range(len(E.LINES))}, cap=lambda *a: None)
+    kit.run(name, E.LINES, plain, E.KEYS, holds={n: getattr(E, 'HOLDS', {}).get(n, -.16) for n in range(len(E.LINES))}, cap=lambda *a: None)
     _, tm, D = json.load(open(f'{ROOT}/{name}.wav.json'))
     A, D2 = .2, round(D-.2-.45, 2)   # trim the silent head and tail so the loop is tight
     tm = [[round(a-A, 3), round(b-A, 3), w, n] for a, b, w, n in tm]
