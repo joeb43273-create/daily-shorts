@@ -14,4 +14,4 @@ export function iffy(parent=front){
  const badge=new T.Mesh(new T.PlaneGeometry(.62,.62),new T.MeshBasicMaterial({transparent:true}));badge.position.set(0,1.3,-.47);badge.rotation.set(.24,Math.PI,0,'YXZ');badge.visible=false;p.g.add(badge);
  const base=p.pose;p.pose=(mood='happy',l,r,o={})=>{base(mood,l,r,o);set(mood==='shocked'?1:0);mark.rotation.z=mood==='shocked'?0:-.1+Math.sin((o.t||0)*4+p.g.position.x)*.09};
  p.num=n=>{badge.visible=!!n;if(n){badge.material.map=numTex(n);badge.material.needsUpdate=true}};
- p.pose();return p}
+ p.mark=mark;p.pose();return p}

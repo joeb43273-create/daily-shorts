@@ -70,10 +70,12 @@ def said(video, tm, lines, keys=()):
     bad = []
     for n, line in enumerate(lines):
         w = [q for q in tm if q[3] == n]
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(max(0, w[0][0]-.15)), '-t', str(w[-1][1]-w[0][0]+.35), '-i', video, f'{video}.line.wav'], check=True)
-        heard, _ = hear(f'{video}.line.wav')
+        def cut(lead): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(max(0, w[0][0]-.15)), '-t', str(w[-1][1]-w[0][0]+.35), '-i', video, '-af', f'adelay={lead}:all=1', f'{video}.line.wav'], check=True)
+        cut(0); heard, _ = hear(f'{video}.line.wav')
         if letters(heard) != letters(line): bad.append(heard)
-        bad += mispronounced(f'{video}.line.wav', line.split(), keys)[0]
+        wrong = mispronounced(f'{video}.line.wav', line.split(), keys)[0]
+        if wrong:   # the sound score jumps with the exact cut (one good word: .13 to .90), so a word is wrong only if it fails again with a little silence in front
+            cut(110); again = {q[0] for q in mispronounced(f'{video}.line.wav', line.split(), keys)[0]}; bad += [q for q in wrong if q[0] in again]
     os.remove(f'{video}.line.wav')
     return bad
 

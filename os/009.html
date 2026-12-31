@@ -1,0 +1,61 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="out" width="1080" height="1920"></canvas>
+<script src="009.timing.js"></script><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import {T,back,front,figure,box,cyl,ball,mk,group,toon,INK,WHITE,sm,mix,canvasTex,S,D,R,V,iffy,SKIN,GOLD,hide,addSet,w,at,put,pop,poof,tag,C,DAY,NIGHT,ghost,play} from "./stage.js";
+const he=iffy(),boss=figure({coat:0x8a3fd8,tie:0xffcf1f,hair:0xd8481f}),kevin=figure({coat:0x3f7d5c,hat:'cap',hatColor:0x2f86e0}),
+ crowd=[[0xe8508a,{hair:0x2a1a14}],[0x2f86e0,{hat:'bowler'}],[0xf2b416,{hair:0xcc8833}],[0x8a3fd8,{hat:'cap',hatColor:0xe0263c}],[0x3f7d5c,{hat:'bowler',stache:true}],[0xd13b3f,{hair:0x5a2f7a}],[0x2fa8a0,{hat:'cap',hatColor:0xffcf1f}],[0xff8a3c,{hair:0x1f1a24}],[0x5a6fd0,{stache:true,hat:'bowler'}],[0xe8508a,{hair:0xb8482a}],[0x55ab5c,{hat:'cap',hatColor:0x8a3fd8}]].map(([c,o])=>figure({coat:c,...o}));
+hide(he.g,boss.g,kevin.g,...crowd.map(p=>p.g));
+const face=he.head.children.slice(1),see=k=>ghost(he.g,k,face);   // Iffy: 1 solid, .3 see-through; his face and question mark always stay
+const away=()=>face.forEach(m=>{if(m!==he.mark)m.visible=false});   // his face, when he is seen from behind
+/* props */
+const candy=hide(group(front));ball(candy,.2,toon(0xff4fa0),0,0,0);for(const d of[-1,1]){const k=mk(candy,new T.ConeGeometry(.17,.26,8),0xffb3d6,d*.3,0,0,.015);k.rotation.z=d*Math.PI/2}
+const jar=hide(group(front));cyl(jar,.62,.62,.1,0xa0673a,0,1.0,0,.03,36);cyl(jar,.08,.12,1,0x6a4024,0,.5,0);cyl(jar,.4,.4,.7,0xbfeaff,0,1.4,0,.03,30);cyl(jar,.42,.42,.12,0x8a3fd8,0,1.8,0,.03,30);for(let i=0;i<14;i++)ball(jar,.11,toon([0xff4fa0,0xffcf1f,0x35c46a][i%3]),R(-.22,.22),1.15+R(0,.5),.3+R(0,.08));
+const donut=hide(group(front));mk(donut,new T.TorusGeometry(.26,.14,14,28),0xc98a45,0,0,0,.025);mk(donut,new T.TorusGeometry(.26,.135,14,28),0xff7fb8,0,0,.05,0);for(let i=0;i<12;i++){const a=i*.55;box(donut,.05,.018,.018,[0xffffff,0xffcf1f,0x2f9fe8][i%3],Math.cos(a)*.26,Math.sin(a)*.26,.19,0).rotation.z=i}
+const desk=hide(group(front));box(desk,3.4,.12,1,0xa0673a,0,1.12,0);for(const x of[-1.5,1.5])box(desk,.12,1.1,.8,0x6a4024,x,.55,0);cyl(desk,.42,.42,.05,0xffffff,.55,1.2,.1,.02);cyl(desk,.16,.14,.32,0xe0263c,-.9,1.34,.1,.02);
+/* outside the movies: glowing front with a sign */
+const cine=hide(group(front,0,0,-2.4));box(cine,7,6.2,.3,0x7a2340,0,3.1,0,.03);box(cine,5.6,1.5,.7,0xfff3d0,0,5.0,.4,.03);for(let i=0;i<13;i++)for(const y of[4.2,5.8])cine.userData[`${i}${y}`]=ball(cine,.09,toon(0xffd83d,{emissive:0x8a6a10}),-2.65+i*.44,y,.8);box(cine,2,3.2,.36,0x2a1020,0,1.6,.02,.02);for(const d of[-1,1])box(cine,.85,2.9,.4,0xd8a030,d*.48,1.5,.03,.02);
+const booth=hide(group(front));box(booth,1.7,.9,.12,0xe0263c,0,0,0,.03);
+/* inside: a dark hall, rows of red seats facing us */
+const hall=group(back);box(hall,30,16,.2,0x3a1f4a,0,8,-9,0);const carpet=new T.Mesh(new T.PlaneGeometry(60,60),toon(0x6a2038));carpet.rotation.x=-Math.PI/2;carpet.receiveShadow=true;hall.add(carpet);for(const x of[-4.6,4.6])for(let i=0;i<4;i++){box(hall,.4,8,.3,0xa03048,x-Math.sign(x)*i*.0+Math.sign(x)*(i*.55),4,-8.6,0)}for(const x of[-3,3])ball(hall,.35,toon(0xffd98a,{emissive:0xa07830}),x,5.6,-8.7);addSet('hall',hall);
+const SP=[];const seats=[];for(let r=0;r<3;r++)for(let i=0;i<(r?5:3);i++){const x=(i-((r?5:3)-1)/2)*1.95,z=1.0-r*2.0,y=r*.95;SP.push([x,y,z]);const g=hide(group(front,x,y,z));box(g,1.5,.3,1.1,0x3f63e0,0,.72,0,.025);box(g,1.5,1.55,.26,0x3f63e0,0,1.35,-.5,.025);for(const d of[-1,1])box(g,.22,.75,1.1,0x24388f,d*.84,.85,0,.02);if(r)box(g,1.95,1.6,.2,0x2a2050,0,-.35,.62,0);seats.push(g)}
+const corn=SP.map(()=>{const g=hide(group(front));mk(g,new T.CylinderGeometry(.24,.17,.42,8),0xffffff,0,0,0,.02);for(let i=0;i<4;i++)box(g,.07,.4,.02,0xe0263c,-.15+i*.1,0,.2,0);for(let i=0;i<9;i++)ball(g,.09,toon(0xfff0b0),R(-.17,.17),.25+R(0,.09),R(-.1,.14));return g});
+const screen=hide(group(front));box(screen,7.4,4.9,.2,0x17101f,0,0,0,0);const lit=box(screen,6.9,4.4,.24,0xffffff,0,0,0,0);
+/* people in every seat but his; he takes the middle of the front row */
+const sitters=(op,t,look)=>SP.forEach(([x,y,z],i)=>{if(i===1)return;const p=i===0?kevin:crowd[i%11];if(op>0){at(p,x,z+.05,0,y);p.pose(look,'down','down',{sit:true,t:t+i});ghost(p.g,op)}});
+const hall_=(t,skip=[])=>{seats.forEach(g=>g.visible=true);SP.forEach(([x,y,z],i)=>{if(i===1||skip.includes(i))return;put(corn[i],x+.45,y+1.45+Math.sin(t*3+i*1.7)*.06,z+.75)})};
+const dark={set:'hall',light:.95,sky:['#2a1438','#2a1438']};
+const solid=()=>{he.head.children.forEach(m=>m.visible=true);see(1);[boss,kevin,...crowd].forEach(p=>ghost(p.g,1))};
+const shots=[
+ /* 0: half of him is already gone */
+ [0,(t,u)=>{at(he,0,2.4,Math.sin(t*3)*.1);he.pose('shocked',[[.95,1.75,.3],[.86,2.35,.62]],[[.95,1.75,.3],[.86,2.35,.62]],{t});see(.3);[[-1.75,.1,0],[1.75,.1,1],[-2.6,-1.8,2],[2.6,-1.8,3]].forEach(([x,z,i])=>{at(crowd[i],x,z,-x*.18,Math.abs(Math.sin(t*9+i))*.15);crowd[i].pose('shocked',x<0?'up':[[.7,1.7,.4],[.3,1.9,1]],x<0?[[.7,1.7,.4],[.3,1.9,1]]:'up',{t})});put(donut,.98,2.62,3.15,.2,1.15);donut.position.y+=Math.sin(t*6)*.06;return[C(mix(11.6,10.9,u),3.4,0,3.02),{set:'street',sky:['#ff8fb0','#ffd9b0']}]}],
+ [w('and',0),(t,u)=>{at(boss,-1.35,.3,.2);boss.pose('happy','down','hip',{t});at(kevin,1.35,.3,-.2);kevin.pose('happy','hip','down',{t});at(he,0,1.3,0);he.pose('happy',[[.8,1.75,.4],[.62,2.5,.75]],[[.8,1.75,.4],[.62,2.5,.75]],{t});he.g.rotation.z=Math.sin(t*9)*.14;see(.3);return[C(mix(11.8,10.8,u),2.9,0,2.65),{set:'room',wall:0x59cfa0}]}],
+ [S[1],(t,u)=>{put(jar,1.05,0,1);at(he,-.65,.7,.4);he.pose('sly','hip',[[.75,1.7,.5],[1.0,1.95,.75]],{t});return[C(mix(10.8,9.2,u),2.8,.1,2.35,.1),{set:'room',wall:0x8a6af0}]}],
+ [w('one',1),(t,u)=>{const k=sm(.0,.5,u);at(he,0,.7);const hx=mix(.85,.12,k),hy=mix(1.7,2.0,k),hz=mix(.8,1.0,k);he.pose('happy','down',[[.7,1.5,.5],[hx,hy,hz]],{t,talk:u>.5});if(u<.6)put(candy,hx,hy+.2,hz+.85,0,1.1);return[C(mix(7.6,6.6,u),2.75,0,2.5),{set:'room',wall:0x8a6af0}]}],
+ [w('poof',1)-.05,(t,u)=>{const a=t-w('poof',1);at(he,0,.7);he.pose('shocked','up','up',{t});see(mix(1,.3,sm(.05,.6,a)));poof(0,2,1.8,a/.6,1.4);return[C(mix(9.6,8.8,u),2.9,0,2.7),{set:'room',wall:0xff7fa8}]}],
+ /* 2 the donut */
+ [S[2],(t,u)=>{desk.visible=true;desk.position.set(.5,0,1);at(boss,.95,-.1);boss.pose('happy','down','down',{t});put(donut,1.05,1.4,1.2,0,.9);donut.rotation.x=-1.1;at(he,mix(-3.2,-.75,sm(0,.8,u)),.9,.6);he.pose('sly','down','reach',{t,walk:true});see(.3);return[C(mix(12,11,u),2.9,0,2.5),{set:'room',wall:0xffb52e}]}],
+ [w('takes',2),(t,u)=>{const k=sm(0,.5,u);desk.visible=true;desk.position.set(.5,0,1);at(boss,.95,-.1);boss.pose(u>.35?'shocked':'happy',u>.35?'up':'down',u>.35?'up':'down',{t});at(he,-.75,.9,.35);he.pose('happy','hip',[[.75,1.7,.4],[mix(.95,.7,k),mix(1.6,2.35,k),.75]],{t});see(.3);put(donut,mix(1.05,.3,k),mix(1.4,2.65,k),mix(1.2,1.7,k),.1,1.05);return[C(mix(11,9.8,u),2.8,.1,2.5,.1),{set:'room',wall:0xffb52e}]}],
+ [w('she',2),(t,u)=>{at(boss,-.95,.4,.45);boss.pose('angry','hip',[[.6,1.75,.5],[.85,1.9,1.1]],{t,talk:true});at(kevin,1.05,.4,-.35);kevin.pose('worried',[[.8,1.6,.3],[1.05,1.95,.4]],[[.8,1.6,.3],[1.05,1.95,.4]],{t});return[C(mix(10,9,u),2.7,0,2.5),{set:'room',wall:0xffb52e}]}],
+ /* 3 sold out */
+ [S[3],(t,u)=>{cine.visible=true;tag(0,5.0,-1.6,'MOVIES','#e0263c',150);[[-1.9,-.3,0],[-1.9,1.2,1]].forEach(([x,z,i])=>{at(crowd[i],x,z,2.7);crowd[i].pose('worried','down','down',{t})});at(he,mix(2.2,.2,u),mix(2.2,-.6,u),mix(-.5,Math.PI+.4,sm(.1,.5,u)));he.pose('sly','down','down',{t,walk:true});see(.3);if(u>.35)away();return[C(mix(14.6,13.6,u),3.6,0,3.3),{set:'street',sky:NIGHT,light:.85}]}],
+ [w('sign',3),(t,u)=>{cine.visible=true;tag(0,5.0,-1.6,'MOVIES','#e0263c',170);put(booth,.68,2.3,1.6,-.12,1);booth.rotation.z=Math.sin(t*5)*.05;tag(.68,2.3,1.75,'SOLD OUT','#fff',88);at(he,-1.0,.9,.35,0,.86);he.pose('sly','hip','chin',{t});see(.3);return[C(mix(12.4,11.2,u),3.2,0,3.2),{set:'street',sky:NIGHT,light:.85}]}],
+ /* 4 empty, except that popcorn is floating */
+ [S[4],(t,u)=>{hall_(t);put(corn[1],0,-9,0);return[C(mix(13,14.6,u),4.0,0,2.9),dark]}],
+ [w('perfect',4),(t,u)=>{hall_(t);at(he,0,2.6);he.pose('happy','up','up',{t});see(.3);return[C(mix(11,10,u),3.2,0,2.5),dark]}],
+ [S[5],(t,u)=>{hall_(t);const k=sm(.1,.75,u);at(he,0,mix(2.3,1.05,k),0,mix(0,.02,k));he.pose('happy','down','down',{sit:k>.7,t});see(.3);return[C(mix(10.6,9.4,u),2.9,0,2.5),dark]}],
+ [w('ouch',5)-.05,(t,u)=>{const a=t-w('ouch',5);hall_(t);at(he,0,1.6,0,Math.sin(Math.min(1,a/.45)*3.14)*1.5);he.pose('shocked','up','up',{t});see(.3);poof(0,1.6,1.4,a/.5,1);return[C(mix(11,10.4,u),3.4,0,3.1),dark]}],
+ [S[6],(t,u)=>{hall_(t,[2]);const k=sm(.1,.8,u);at(he,mix(0,1.75,k),1.5,mix(0,-.1,k));he.pose('worried','down','down',{t,walk:true});see(.3);put(corn[2],2.35,1.45,1.75);return[C(mix(11,10,u),3,.7,2.6,.7),dark]}],
+ [w('hey',6)-.05,(t,u)=>{hall_(t,[2]);at(he,.35,2.0,.5);he.pose('shocked','up',[[.8,1.9,.3],[.95,2.6,.4]],{t});see(.3);put(corn[2],1.85+Math.sin(t*22)*.08,2.1+Math.sin(t*17)*.12,1.9);corn[2].rotation.z=Math.sin(t*20)*.3;tag(1.75,3.1,1.6,'HEY!','#fff',105);return[C(mix(9.6,8.8,u),3,.75,2.75,.75),dark]}],
+ /* 7 the reveal */
+ [S[7],(t,u)=>{hall_(t);const k=sm(w('taken',7)-.15,w('taken',7)+.35,t);at(he,0,1.05,0,.02);he.pose('shocked','up','up',{sit:true,t});see(.3);sitters(k*.55,t,'happy');return[C(mix(11.6,14.4,u),4.0,0,mix(3.1,3.3,u)),dark]}],
+ [w('they',7),(t,u)=>{hall_(t);at(he,0,1.05,0,.02);he.pose('worried','down','down',{sit:true,t});see(.3);sitters(.55,t,'sly');put(candy,0,3.15,2.6,t*3,1.5);candy.visible=u>.5&&false;return[C(mix(13.4,12.2,u),3.6,0,3.0),dark]}],
+ /* 8 nobody knows */
+ [S[8],(t,u)=>{hall_(t);at(he,0,2.6,Math.sin(t*2)*.3);he.pose('worried','hip',[[.7,1.55,.4],[.9,1.8,.9]],{t,talk:true});see(.3);sitters(.55,t,'happy');return[C(mix(11.4,10,u),3.2,0,2.9),dark]}],
+ [w('and',8),(t,u)=>{hall_(t);at(he,0,2.6);he.pose('shocked','down','down',{t});see(.3);sitters(.55,t,'worried');SP.forEach((q,i)=>{const p=i===0?kevin:crowd[i%11];if(i!==1)p.g.rotation.y=(q[0]>0?-1:1)*Math.min(1,u*2)*.9});return[C(mix(10,14,sm(.1,1,u)),3.6,0,3.0),{...dark,light:.7}]}],
+ /* 9 the movie is this video */
+ [S[9],(t,u)=>{hall_(t);at(he,0,1.05,0,.02);he.pose('worried','down','down',{sit:true,t});see(.3);sitters(.55,t,'happy');return[C(mix(12,11,u),3.4,0,2.9),{...dark,light:mix(.9,.3,sm(.1,.7,u))}]}],
+ [w('and',9),(t,u)=>{put(screen,0,4.6,-5);const k=t>=w('called',9)-.1;lit.material.color.set(k?0xff8fb0:0xffffff);if(k){tag(0,5.6,-4.7,'WHAT IF','#fff',150);tag(0,4.5,-4.7,'YOU COULD TURN','#fff',78);tag(0,3.6,-4.7,'INVISIBLE?','#ffd83d',128)}else tag(0,4.6,-4.7,String(Math.max(1,3-Math.floor(u*6))),'#17101f',260);
+   [[-1.8,1.2,5],[0,1.2,-1],[1.8,1.2,7],[-2.6,-.7,2],[-.9,-.7,3],[.9,-.7,4],[2.6,-.7,6]].forEach(([x,z,i])=>{const p=i<0?he:crowd[i];at(p,x,z,Math.PI,-1.35);p.pose('happy','down','down',{t:t+x});if(i<0){see(.3);away()}else ghost(p.g,.55)});return[C(mix(13.6,12.6,u),3.6,0,3.55),{...dark,light:.75}]}],
+];
+play(shots,['CAN YOU','SEE HIM?'],solid);
+</script>
