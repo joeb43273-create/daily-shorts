@@ -10,7 +10,7 @@ LINES = [
     'But the next morning, his own wallet is empty.',
     'And across the street, a little kid is smiling, thinking,',   # runs into line 0 when the video loops
 ]
-KEYS = 'wallet money iffy dollars boat bigger tiny watching crying empty hat fifty years dollar morning street kid smiling thinking'
-HOLDS = {5: .7}   # the question mark under the hat lands in silence
+KEYS = 'wallet money iffy dollars boat bigger tiny watching crying empty hat fifty dollar morning street kid smiling thinking'
+HOLDS = {5: .7, 8: .1}   # the question mark under the hat lands in silence
 VOICE = 'town'
 SFX = [("wallet","pop"),("boat","ding"),("bigger","thud"),("tiny","pop"),("everywhere","whoosh"),("opens","whoosh"),("off","pop"),("fifty","thud"),("back","whoosh"),("phew","ding"),("next","whoosh"),("street","whoosh"),("kid","ding")]
