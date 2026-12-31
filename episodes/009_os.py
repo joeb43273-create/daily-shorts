@@ -7,10 +7,11 @@ LINES = [
     'So he sits down. And the seat says, ouch!',
     "He tries another one. Hey! Somebody's sitting here!",
     'Every seat is taken. They all ate the candy too.',
-    'So he asks, how do we turn it off? And the whole room goes quiet.',
+    'So he asks, how do we turn it off? And the whole room goes silent.',
     "Then the lights go down, and the movie starts. It's called,",   # runs into line 0 when the video loops
 ]
-KEYS = 'invisible iffy candy gone boss donut movies sign sold seat empty perfect ouch sitting taken quiet lights movie called'
+KEYS = 'invisible iffy candy gone boss donut movies sign sold seat empty ouch sitting taken silent lights movie called'
 HOLDS = {8: .5}
+QUIET = [6]
 VOICE = 'town'
-SFX = [("poof","pop"),("donut","pop"),("kevin","ding"),("movies","whoosh"),("empty","whoosh"),("ouch","thud"),("hey","thud"),("taken","pop"),("quiet","ding"),("lights","whoosh"),("called","ding")]
+SFX = [("poof","pop"),("donut","pop"),("kevin","ding"),("movies","whoosh"),("empty","whoosh"),("ouch","thud"),("hey","thud"),("taken","pop"),("silent","ding"),("lights","whoosh"),("called","ding")]

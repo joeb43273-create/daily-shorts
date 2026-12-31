@@ -1,5 +1,5 @@
 """Shared parts of every Short: narration, captions, encoding. Each episode supplies LINES and draw()."""
-import json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 import cairocffi as c, numpy as np, soundfile as sf
 ROOT = os.path.dirname(os.path.abspath(__file__))
 W, H, FPS, EMOTION = 1080, 1920, 30, .45  # EMOTION: .5 is neutral, above .8 it starts slurring words
@@ -26,7 +26,8 @@ def align(wav, words):
 def letters(text):
     """Text as bare letters, so spelling of numbers, spacing and apostrophes don't count as mistakes."""
     from num2words import num2words
-    text = re.sub(r'\bify\b', 'iffy', text, flags=re.I)   # the recognizer's spelling of our mascot; his sound is checked by keys
+    text = re.sub(r'\$(\d+)', r' \1 dollars', text)
+    text = re.sub(r'\bdoughnut', 'donut', re.sub(r'\bify\b', 'iffy', text, flags=re.I), flags=re.I)   # the recognizer's spelling of our mascot; his sound is checked by keys
     return re.sub('[^a-z]', '', re.sub(r'\d[\d,]*', lambda m: num2words(int(m[0].replace(',', ''))), text.lower()))
 
 def hear(wav, _ears=[]):
@@ -86,7 +87,10 @@ def narrate(lines, wav, keys, holds={}):
     tm, parts, at = [], [], .25
     for n, line in enumerate(lines):
         words, good = line.split(), None
-        for take in range(20):
+        mine = [k for k in keys if k in {re.sub(r"[^a-z']", '', w.lower()) for w in words}]   # a line that passed is kept, so rewording one line doesn't re-record the rest
+        kept = f"{ROOT}/takes/{hashlib.md5(repr((n, line, mine, VOICE, EMOTION, PITCH)).encode()).hexdigest()}.npz"
+        if os.path.exists(kept): k = np.load(kept); sr = int(k['sr']); good = k['a'], [tuple(q) for q in k['seg'].tolist()]
+        for take in range(0 if good else 20):
             torch.manual_seed(100*n+take); from speech import foreign; a, sr, pitch = record(line); sf.write(wav, a, sr)
             heard, sure = hear(wav); wrong, weakest = mispronounced(wav, words, keys)
             why = (f'heard: {heard}' if letters(heard) != letters(line) else f'a word is unclear ({sure:.2f})' if sure < .5 else
@@ -99,7 +103,7 @@ def narrate(lines, wav, keys, holds={}):
                        np.convolve(np.abs(a[int(u[0]*sr):int(sum(v)/2*sr)]) < .01, np.ones(int(.25*sr)), 'valid').max(initial=0) >= int(.25*sr)]
                 if gap and not why: why = f'pause inside a sentence after {gap}'
             print(f'line {n+1} take {take+1}', 'rejected, '+why if why else f'good, weakest key sound {weakest:.2f}', flush=True)
-            if not why: good = a, seg; break
+            if not why: good = a, seg; os.makedirs(f'{ROOT}/takes', exist_ok=True); np.savez(kept, a=a, sr=sr, seg=seg); break
         assert good, f'Line {n+1} never passed. Reword it; do not publish this one.'
         a, seg = good
         a = a*(.08/np.sqrt(np.mean(a[np.abs(a) > .01]**2)))  # same loudness for every line
