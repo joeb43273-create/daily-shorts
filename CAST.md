@@ -2,6 +2,8 @@
 
 Characters only. Dishes, plots and scripts from the unposted previews must not be treated as a pattern to repeat.
 
+**Iffy is the channel's mascot and stars in every video (owner, 2026-12-30).** Draw with `iffy()` in `os/iffy.js`; rules in PLAYBOOK.md, THE SHOW.
+
 | Name | Draw with | Look and personality |
 |---|---|---|
 | Chef Bruno | `bear(x,t,mouth)` | Brown bear, white coat. Warm and hearty. |

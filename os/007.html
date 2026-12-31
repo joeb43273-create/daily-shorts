@@ -1,0 +1,109 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="out" width="1080" height="1920"></canvas>
+<script src="007.timing.js"></script><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import {T,back,front,cam,lights,figure,floor,house,box,cyl,ball,mk,group,toon,INK,WHITE,sm,mix,canvasTex,text,finish,say,TM,S,D} from './kit.js';
+import {iffy,SKIN,GOLD} from './iffy.js';
+let seed=7;const R=(a=0,b=1)=>a+(b-a)*((seed=(seed*16807)%2147483647)/2147483647);
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+/* sets: room and beach, drawn blurred behind the figures */
+const [boardsF]=floor('boards',22);
+const room=group(back),wall=box(room,30,16,.2,0x6f7fd8,0,8,-4.2,0);box(room,30,.35,.3,0xf3e3c3,0,.18,-4.05,0);
+const win=group(room,-2,4.2,-4);box(win,2.1,2.4,.1,0x1a2158,0,0,0);ball(win,.3,toon(0xfff3bd,{emissive:0x8a7a40}),.45,.55,.1);for(const[w,h]of[[.1,2.4],[2.1,.1]])box(win,w,h,.14,0xf4efe4,0,0,.06,0);box(win,2.4,.15,.4,0xf4efe4,0,-1.3,.15);
+for(const d of[-1,1])box(win,.5,2.8,.2,0xc2555f,d*1.35,0,.15);
+box(room,1.6,1.2,.1,0xf6e7c4,1.9,4.6,-4.05);box(room,1.3,.9,.12,0x6fb0a0,1.9,4.6,-4.02,0);
+const bed=group(room,2.6,0,-2.9);box(bed,2.8,.6,1.6,0x8a4a2a,0,.3,0);box(bed,2.7,.35,1.5,0x3f6fd0,0,.75,0);box(bed,.8,.25,1.2,0xffffff,-.85,1.05,0);box(bed,.18,1.7,1.6,0x6a3a22,1.45,.85,0);
+const shelf=group(room,-3.4,0,-3.6);box(shelf,1.3,2.6,.5,0x8a5a32,0,1.3,0);for(let r=0;r<3;r++)for(let i=0;i<6;i++)box(shelf,.13,.45+R(0,.15),.3,[0xd13b3f,0x2f86e0,0xf5bd2a,0x3fae63][(i+r)%4],-.45+i*.18,.7+r*.75,.2,0);
+
+const beach=group(back);{const sand=new T.Mesh(new T.PlaneGeometry(60,60),toon(0xf3d28e));sand.rotation.x=-Math.PI/2;sand.position.y=.02;sand.receiveShadow=true;beach.add(sand);box(beach,60,.12,16,0x22b5d6,0,.02,-14,0);box(beach,60,.14,.5,0xffffff,0,.02,-6,0);
+ for(const[x,z,s]of[[-3.6,-4,1],[4.2,-5.5,1.2]]){const g=group(beach,x,0,z);g.scale.setScalar(s);for(let i=0;i<6;i++)cyl(g,.17,.2,.75,0x9a6a3c,i*i*.03*-Math.sign(x),.38+i*.72,0);for(let i=0;i<7;i++){const a=i*.9,l=mk(g,new T.ConeGeometry(.35,2,4),0x2fa65a,-Math.sign(x)*.75+Math.cos(a)*.85,4.5,Math.sin(a)*.85);l.rotation.set(Math.sin(a)*1.9,0,-Math.cos(a)*1.9);l.scale.z=.3}}
+ ball(beach,1.1,new T.MeshBasicMaterial({color:0xfff2a8}),2.4,8.6,-20)}
+/* cast: he is Iffy, the rest are his clones; 24 is enough to look like fifty */
+const he=iffy(),cl=[...Array(24)].map(()=>iffy()),[c8,c9,c10]=cl;
+const mask=group(he.head,0,.03,.8);box(mask,1.2,.4,.12,0x7a2fd0,0,0,.02);box(mask,.12,.36,.14,0xffcf1f,0,0,.03,0);
+const hat=group(he.head,0,0,0);cyl(hat,1.02,1.05,.06,0xf0c878,0,.55,0,.03,36);cyl(hat,.52,.6,.3,0xf0c878,0,.68,0,.03,30);cyl(hat,.61,.61,.09,0xe0263c,0,.6,0,0,30);
+/* props */
+const btn=group(front);cyl(btn,.42,.5,.24,0x4a4f63,0,.12,0,.03,36);const dome=group(btn,0,.24,0);mk(dome,new T.SphereGeometry(.34,32,16,0,7,0,1.57),0xff2436,0,0,0,.03);
+const table=group(front);cyl(table,.62,.62,.1,0xa0673a,0,1.0,0,.03,36);cyl(table,.08,.12,1,0x6a4024,0,.5,0);cyl(table,.35,.38,.08,0x6a4024,0,.04,0);
+const cot=group(front);box(cot,3.9,.45,1.9,0x8a4a2a,0,.32,0);box(cot,3.8,.36,1.8,0xffffff,0,.7,0);box(cot,.95,.3,1.4,0xffe9a8,-1.35,.98,0);box(cot,.2,1.05,1.9,0x6a3a22,-2,.52,0);const quilt=box(cot,2.0,.62,1.9,0x8a3fd8,.85,.98,0);
+const chair=group(front);box(chair,1.5,.3,1.1,0xd8384a,0,.72,0);box(chair,1.5,1.7,.28,0xd8384a,0,1.4,-.5);for(const x of[-.85,.85])box(chair,.26,.75,1.1,0xb82a3c,x,.85,0);for(const x of[-.6,.6])box(chair,.14,.55,.14,0x4a2a1a,x,.28,.3);
+const desk=group(front);box(desk,3,.12,1,0xa0673a,0,1.12,0);for(const x of[-1.35,1.35])box(desk,.12,1.1,.8,0x6a4024,x,.55,0);const lap=group(desk,0,1.18,.05);box(lap,1.05,.06,.6,0xc8ced8,0,.03,0);box(lap,1.05,.72,.06,0xc8ced8,0,.38,.3).rotation.x=.2;const papers=[-1,1].map(d=>{const g=group(desk,d*1.05,1.18,.1);for(let i=0;i<9;i++)box(g,.55,.07,.42,i%2?0xffffff:0xe6e2d4,R(-.05,.05),i*.08+.04,0,.008);return g});
+const sink=group(front);box(sink,3.4,1.15,1,0x3fa0a8,0,.57,0);box(sink,3.6,.12,1.15,0xf4efe4,0,1.2,0);cyl(sink,.05,.05,.7,0xb8c0cc,1.35,1.55,-.3);const plates=[...Array(9)].map((_,i)=>cyl(sink,.42,.36,.07,[0xffffff,0x9fd8ff,0xffd9e4][i%3],-1.2+R(-.05,.05),1.32+i*.1,.1,.015));const dish=cyl(front,.36,.36,.06,0xffffff,0,0,0,.02);const suds=[...Array(16)].map(()=>{const b=ball(sink,R(.08,.17),toon(0xf2fbff),R(-.55,1.1),R(1.24,1.36),R(-.2,.45));return b});
+const bar=group(front);cyl(bar,.05,.05,3.4,0xb8c0cc,0,0,0).rotation.z=Math.PI/2;for(const d of[-1,1])for(const[x,r]of[[1.3,.62],[1.5,.5]])cyl(bar,r,r,.17,0x2b2b38,d*x,0,0,.025,32).rotation.z=Math.PI/2;
+const door=group(front);box(door,2.3,4.4,.2,0xf4efe4,0,2.2,0);box(door,1.8,4,.24,0x3f8fd0,0,2,0);ball(door,.1,toon(GOLD),.65,1.95,.2);box(door,1.5,.5,.1,0xe0263c,0,3.35,.16);
+const phone=group(front);box(phone,3.3,5.7,.16,0x17101f,0,0,0,.05);const scr=box(phone,3.05,4.55,.18,0xfff0c4,0,.25,.01,0);cyl(phone,.27,.27,.2,0xffffff,0,-2.42,.02,0).rotation.x=Math.PI/2;cyl(phone,.19,.19,.24,0xe0263c,0,-2.42,.02,0).rotation.x=Math.PI/2;
+const small=group(front);box(small,.42,.75,.06,0x17101f,0,0,0,.02);ball(small,.07,WHITE,.1,.24,.05);
+const drink=group(front);cyl(drink,.17,.12,.42,0xffa31a,0,0,0);cyl(drink,.02,.02,.5,0xffffff,.07,.3,0,0);mk(drink,new T.ConeGeometry(.26,.14,10),0xff4f8a,-.05,.42,0,.015);
+const sunbed=group(front);box(sunbed,1.5,.16,2.2,0xffffff,0,.62,.4);{const b=box(sunbed,1.5,1.9,.16,0xff4f8a,0,1.4,-.75);b.rotation.x=-.3}for(const x of[-.65,.65])for(const z of[-.4,1.3])box(sunbed,.1,.6,.1,0xc8a070,x,.3,z);
+const crab=()=>{const g=group(front),c=0xff4a2a;mk(g,new T.SphereGeometry(.34,24,16),c,0,.34,0,.03).scale.set(1.25,.72,.9);for(const d of[-1,1]){cyl(g,.03,.03,.24,c,d*.14,.64,.14,0);ball(g,.095,WHITE,d*.14,.78,.14);ball(g,.05,INK,d*.14,.78,.215);for(let i=0;i<3;i++){const l=mk(g,new T.CapsuleGeometry(.035,.28,4,8),c,d*.5,.17,-.15+i*.16,.015);l.rotation.z=d*.9}const k=group(g,d*.52,.55,.15);ball(k,.05,toon(c),0,-.12,0);mk(k,new T.SphereGeometry(.17,18,12,0,7,.5,2.7),c,0,.06,0,.025)}
+ const s=new T.Mesh(new T.TorusGeometry(.07,.017,6,16,Math.PI),INK);s.position.set(0,.33,.31);s.rotation.z=Math.PI;g.add(s);return g},crabs=[...Array(15)].map(crab);
+const puffs=[...Array(12)].map((_,i)=>{const b=ball(front,.3,new T.MeshBasicMaterial({color:i%3?0xffffff:0xffe88a}),0,0,0);b.userData=i/12*6.283;return b});
+const hidden=[mask,hat,btn,table,cot,chair,desk,sink,dish,bar,door,phone,small,drink,sunbed,...crabs,...puffs,he.g,...cl.map(p=>p.g)];
+
+const clean=s=>s.toLowerCase().replace(/[^a-z']/g,'');
+const w=(word,line)=>{const q=TM.find(q=>q[3]===line&&clean(q[2])===word);if(!q)throw new Error('no word '+word+' in line '+line);return q[0]};
+const at=(p,x,z=0,ry=0,y=0,s=1,n=0)=>{p.g.visible=true;p.g.position.set(x,y,z);p.g.rotation.set(0,ry,0);p.g.scale.setScalar(s);p.num(n)};
+const tags=[];const tag=(p,s,col='#ffd83d')=>{const v=p.g.position.clone();v.y+=4.75*p.g.scale.y;tags.push([v,s,col])};
+const pop=k=>k<=0?.001:k>=1?1:1+Math.sin(k*3.14)*.35-(1-k)*(1-k);                       // bouncy scale-in
+const poof=(x,y,z,k,s=1)=>puffs.forEach(b=>{const a=b.userData;b.visible=k>0&&k<1;b.position.set(x+Math.cos(a)*(.4+k*1.6)*s,y+Math.sin(a)*(.4+k*1.6)*s,z);b.scale.setScalar((1-k)*1.2*s)});
+const press=(x,y,z,k,s=1)=>{btn.visible=true;btn.position.set(x,y,z);btn.scale.setScalar(s);dome.scale.set(1,1-.55*k,1)};
+/* rows of clones behind him; shown from a wall of faces */
+const spots=[];for(const[z,n,y]of[[-1.1,4,.15],[-2.5,5,1.0],[-3.9,6,1.9],[-5.3,7,2.8]])for(let i=0;i<n;i++)spots.push([(i-(n-1)/2)*1.75,z,y]);
+const crowd=(t,n,mood,l='down',r='down',o={})=>{for(let i=0;i<n;i++){const[x,z,y]=spots[i],p=cl[i];at(p,x,z,o.turn?o.turn(x,z):-x*.05,y+(o.hop?Math.abs(Math.sin(t*o.hop+i*1.7))*.22:0),o.grow?pop(o.grow(i)):1,i+8);p.pose(mood,l,r,{t:t+i*.37})}};
+const NIGHT=['#0d1038','#3a2f70'],DAY=['#3fb4ff','#d8f6ff'];
+const rooms=(c,light=1)=>({r:true,wall:c,light,sky:NIGHT}),sea={b:true,light:1.1,sky:DAY},GOLDW=0xffb52e,PINK=0xff7fa8,VIO=0x8a6af0,MINT=0x59cfa0;
+const C=(z,y=2.4,x=0,ly=2.2,lx=0)=>[x,y,z,lx,ly,0];
+const shots=[
+ /* 0 hook and thumbnail */
+ [0,(t,u)=>{crowd(t,22,'happy','down','down',{hop:5,turn:x=>-x*.09});at(he,0,2.4,Math.sin(t*2.4)*.12,.0);he.pose('shocked',[[.95,1.75,.3],[.86,2.35,.62]],[[.95,1.75,.3],[.86,2.35,.62]],{t});return[C(mix(11.6,10.9,u),3.4,0,3.02),rooms(PINK)]}],
+ [w('never',0),(t,u)=>{chair.visible=true;at(he,0,.05);he.pose('sly',[[.8,1.5,.3],[.95,1.1,.55]],[[.8,1.6,.3],[1.0,2.1,.5]],{sit:true,t});
+   [[-1.75,.3,.3,[[.75,1.6,.4],[.75+Math.sin(t*9)*.2,2.2,.8]]],[1.75,.3,-.3,'hold']].forEach(([x,z,ry,a],i)=>{at(cl[i],x,z,ry);cl[i].pose('happy','hold',a,{t:t+i})});plates.length;dish.visible=true;dish.position.set(1.65,1.62,1.25);return[C(mix(12.5,11.3,u),2.8,0,2.35),rooms(GOLDW)]}],
+ /* 1 the button */
+ [S[1],(t,u)=>{table.visible=true;table.position.set(1.15,0,1);press(1.15,1.05,1,0,1+.06*Math.sin(t*10));cot.visible=true;cot.position.set(-1,0,-1.7);at(he,-.55,.7,.35);he.pose(u<.45?'happy':'shocked','down',u<.45?'down':'out',{t});return[C(mix(12,10.2,u),2.8,.1,2.2,.1),rooms(VIO,.85)]}],
+ [w('presses',1)-.1,(t,u)=>{const k=sm(.25,.45,u)*(1-sm(.75,.9,u));table.visible=true;table.position.set(.75,0,1);press(.75,1.05,1,k);at(he,-.35,.35,.35);he.pose('sly','hip',[[.75,1.75,.5],[.98,mix(2.05,1.62,k),.72]],{t});return[C(mix(7.4,6.4,u),2.7,.3,2.05,.25),rooms(VIO,.85)]}],
+ [w('pop',1)-.05,(t,u)=>{const a=t-w('pop',1);at(he,-1.05,.5,.3);he.pose('shocked','up','up',{t});at(c8,1.05,.5,-.2,0,pop(a/.35));c8.pose('happy','down','up',{t});poof(1.05,2,1,a/.6,1.2);return[C(mix(11.6,10.6,u),2.9,0,2.5),rooms(GOLDW),a<.45?'POP!':null]}],
+ /* 2 number eight: the clue */
+ [S[2],(t,u)=>{at(he,-1.0,.9,.75);he.pose('worried','down','chin',{t});at(c8,.85,.3,mix(-.2,Math.PI+.12,sm(.1,.4,u)),0,1,8);c8.pose('happy','hip','hip',{t});return[C(mix(10.5,8,u),2.5,.3,2.1,.15),rooms(MINT)]}],
+ [w('eight',2),(t,u)=>{at(c8,0,.3,Math.PI+.08,0,1,8);c8.pose('happy','hip','hip',{t});return[C(mix(7.2,6,u),2.1,0,1.75),rooms(MINT)]}],
+ [w('weird',2),(t,u)=>{at(he,0,.4,0);const o=t>=w('whatever',2);he.pose(o?'happy':'sly',o?[[.75,1.55,.3],[1.15,1.95,.5]]:'hip',o?[[.75,1.55,.3],[1.15,1.95,.5]]:'chin',{t});return[C(mix(7.6,6.8,u),2.7,0,2.55),rooms(MINT)]}],
+ /* 3 chores */
+ [S[3],(t,u)=>{desk.visible=true;desk.position.set(0,0,.9);at(c8,0,-.1);const k=Math.sin(t*26)*.07;c8.pose('worried',[[.7,1.45,.5],[.3,1.42+k,.85]],[[.7,1.45,.5],[.3,1.42-k,.85]],{t});return[C(mix(12,10.9,u),3.1,0,2.75),rooms(VIO),'#8 WORKS']}],
+ [w('nine',3),(t,u)=>{sink.visible=true;sink.position.set(0,0,.9);at(c9,.2,-.1);const a=t*9,x=.45+Math.cos(a)*.14,y=1.75+Math.sin(a)*.12;c9.pose('worried',[[.7,1.5,.5],[.12,1.7,1.0]],[[.75,1.5,.5],[x,y,1.05]],{t});dish.visible=true;dish.position.set(.45,1.62,1.1);dish.rotation.x=1.35;suds.forEach((b,i)=>b.scale.setScalar(1+.2*Math.sin(t*7+i)));return[C(mix(12,10.9,u),3.1,0,2.75),rooms(MINT),'#9 SCRUBS']}],
+ [w('ten',3),(t,u)=>{const k=.5+.5*Math.sin(t*7),y=mix(2.0,3.95,k*k*(3-2*k));at(c10,Math.sin(t*30)*.02,.2);c10.pose('angry',[[1.05,mix(1.4,2.6,k),.35],[1.0,y,.55]],[[1.05,mix(1.4,2.6,k),.35],[1.0,y,.55]],{t});bar.visible=true;bar.position.set(0,y,.8);return[C(mix(12.6,11.8,u),2.9,0,2.6),rooms(PINK),'#10 LIFTS']}],
+ /* 4 nap */
+ [S[4],(t,u)=>{cot.visible=true;cot.position.set(.35,0,0);mask.visible=true;at(he,2.0,.25,0,1.42);he.g.rotation.z=Math.PI/2;he.pose('happy','down','down',{t:t*.4});[0,1,2].forEach(i=>{const k=(t*.7+i/3)%1;tags.push([V(-.2+k*1.1+i*.1,2.2+k*1.9,.6),'Z','#fff',50+k*70])});return[C(mix(12.6,11.6,u),3.0,-.75,2.2,-.75),rooms(VIO,.75)]}],
+ [w('best',4),(t,u)=>{chair.visible=true;at(he,0,.05);he.pose('happy',[[.9,1.9,0],[.5,2.3,-.6]],[[.75,1.5,.4],[.62,1.75,.95]],{sit:true,t});drink.visible=true;drink.position.set(.62,1.98,1.05);return[C(mix(9.6,8.3,u),2.7,0,2.35),rooms(GOLDW)]}],
+ /* 5 they press it too */
+ [S[5],(t,u)=>{[c8,c9,c10].forEach((p,i)=>{at(p,[-1.5,0,1.5][i],[.2,.7,.2][i],[.2,0,-.2][i]);p.pose('angry','hip','hip',{t:t+i});tag(p,'#'+(8+i))});return[C(mix(12.8,11.2,u),2.9,0,2.65),rooms(0x6a5ad0,.8)]}],
+ [w('press',5)-.35,(t,u)=>{const k=sm(.3,.45,u)*(1-.7*sm(.6,.7,u));table.visible=true;table.position.set(0,0,1.5);press(0,1.05,1.5,k,1.25);[c8,c9,c10].forEach((p,i)=>{at(p,[-1.35,0,1.35][i],[.55,-.1,.55][i],[.7,0,-.7][i]);p.pose('sly','down','down',{t});});c9.pose('sly','hip',[[.55,1.8,.6],[.05,mix(2.15,1.75,k),1.45]],{t});return[C(mix(8.8,7.4,u),3,0,2.3),rooms(0x6a5ad0,.8)]}],
+ /* 6 fifty clones */
+ [S[6],(t,u)=>{crowd(t,22,'happy','up','up',{hop:7,grow:i=>(t-S[6]+.15-i*.045)/.3});return[C(mix(13,15.6,u),4.6,0,4.25),rooms(PINK),'50 CLONES']}],
+ [w('only',6),(t,u)=>{door.visible=true;door.position.set(0,0,-2.6);tags.push([V(0,3.35,-2.4),'IN USE','#fff',56]);const N=[31,12,44,7,26,19,38];[[-1.45,-.9],[0,-1.1],[1.45,-.9],[0,1.3],[-1.6,.9],[1.65,.9],[0,0]].slice(0,6).forEach(([x,z],i)=>{const p=i===3?he:cl[i];at(p,x,z,Math.PI+x*.12,Math.abs(Math.sin(t*9+i))*.13,1,N[i]);p.pose('worried','down','down',{t:t+i,walk:true})});return[C(mix(13.4,12.6,u),3.6,0,2.55),rooms(0x6fc7e8),'1 BATHROOM']}],
+ /* 7 the vote */
+ [S[7],(t,u)=>{crowd(t,18,'angry','down','up',{hop:4});return[C(mix(14.6,13.4,u),4.2,0,3.9),rooms(0x6a5ad0,.75),'VOTE!']}],
+ [w('only',7),(t,u)=>{at(he,0,1.6);he.pose('worried','down','down',{t});crowd(t,15,'angry','hip','hip',{turn:x=>-x*.1});return[C(mix(9.6,7.6,u),2.9,0,2.75),rooms(0x6a5ad0,.75)]}],
+ /* 8 staring */
+ [S[8],(t,u)=>{at(he,0,1);he.pose('sly','hip',[[.6,1.55,.45],[.2,1.45,.85]],{t,talk:true});return[C(mix(8.2,7.2,u),2.75,0,2.55),rooms(GOLDW)]}],
+ [w('but',8),(t,u)=>{at(he,0,2.2,Math.sin(t*3.2)*.55);he.pose('worried','down','down',{t});crowd(t,18,'shocked','down',[[.6,1.6,.5],[.45,1.7,1.15]],{turn:x=>-x*.12});return[C(mix(12.5,9.2,u),3.2,0,3.05),rooms(0x6a5ad0,.75)]}],
+ /* 9 the photo */
+ [S[9],(t,u)=>{at(he,-.95,1.2,.25);he.pose('worried','down','down',{t});at(c8,1.0,-.2,-.45);c8.pose('sly','hip',[[.6,1.45,.5],[.3,1.6,1.05]],{t});small.visible=true;small.position.set(.3,1.95,1.0);small.rotation.y=2.6;poof(.3,2.1,1.2,(t-w('photo',9))/.3,.5);return[C(mix(9.8,8.8,u),2.8,0,2.4),rooms(MINT)]}],
+ [w('number',9),(t,u)=>{phone.visible=true;phone.position.set(0,2.6,0);phone.rotation.z=-.05;at(he,.02,.55,Math.PI,.98,.86,7);he.pose('happy','hip','hip',{t:0});return[C(mix(16,9.6,sm(0,.45,u)),2.6,0,2.35),rooms(0xe0263c,.95)]}],
+ /* 10 the real one, framed like the hook so the loop matches */
+ [S[10],(t,u)=>{at(he,0,2.2);he.pose('shocked','up','up',{t});crowd(t,18,'worried',[[.75,1.55,.3],[1.05,1.9,.4]],[[.75,1.55,.3],[1.05,1.9,.4]],{hop:3});return[C(mix(9.6,11,u),3.2,0,2.7),rooms(0xe0263c,.9)]}],
+ [w("he's",10),(t,u)=>{sunbed.visible=true;at(he,0,.35);hat.visible=true;he.pose('happy','down',[[.85,1.5,.5],[.75,1.75,1.05]],{sit:true,t});drink.visible=true;drink.position.set(.75,1.98,1.45);crabs[0].visible=true;crabs[0].position.set(-1.45+Math.sin(t*5)*.12,0,1.9);crabs[0].rotation.set(0,.3,0);crabs[0].scale.setScalar(1.15);return[C(mix(11.6,10,u),2.7,0,2.2),sea]}],
+ [w('asking',10),(t,u)=>{const c0=w('crab',10),n=1+14*sm(-.05,.32,t-c0);he.g.visible=true;at(he,-.35,.9,.2);hat.visible=true;he.pose('sly','hip',[[.75,1.5,.5],[1.0,1.35,.95]],{t,talk:true});const k=sm(-.12,0,t-c0);press(1.15,0,1.7,k,1);const P=[[1.15,1.7],[-1.3,2.3],[0,2.9],[1.5,3],[-.8,3.4],[.7,3.8],[-1.7,.6],[1.9,.4],[-1.9,-.9],[.7,-.6],[2.4,-1.2],[-2.7,-2],[-.9,-2],[1.4,-2.4],[3,-3]];
+   crabs.forEach((c,i)=>{c.visible=i<n;const[x,z]=P[i];c.position.set(x,i?Math.abs(Math.sin(t*9+i))*.25:.5-.15*k,z);c.rotation.set(0,i?-x*.15:-.5,0);c.scale.setScalar(1.1)});return[C(mix(12.4,11.4,u),3.6,0,2.3),sea]}],
+];
+window.render=t=>{
+ hidden.forEach(o=>o.visible=false);tags.length=0;dish.rotation.set(0,0,0);
+ let j=0;while(j<shots.length-1&&t>=shots[j+1][0])j++;
+ const a=shots[j][0],b=shots[j+1]?.[0]??D,u=Math.min(1,Math.max(0,(t-a)/(b-a)));
+ const[c,set,label]=shots[j][1](t,u);
+ room.visible=boardsF.visible=!!set.r;beach.visible=!!set.b;if(set.wall)wall.material.color.set(set.wall);
+ for(const[h,d]of lights){h.intensity=1.5*set.light;d.intensity=2.2*set.light}
+ finish(t,[[0,...c,0]],{sky:set.sky});
+ for(const[v,s,col,size=64]of tags){const p=v.clone().project(cam);text(s,(1-p.y)*960,size,col,1,(p.x+1)*540)}
+ if(t<S[1]){text('WHICH ONE',225,138,'#fff',1+.1*Math.max(0,1-t*5));text('IS REAL?',362,152,'#ffd83d',1+.1*Math.max(0,1-t*5))}
+ else if(label)text(label,255,112,'#ffd83d',1+.12*Math.max(0,1-(t-a)*5));
+ return document.getElementById('out').toDataURL('image/jpeg',.93)};
+window.SHOTS=shots.map(s=>s[0]);window.ready=true;
+</script>

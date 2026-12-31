@@ -1,5 +1,6 @@
 """python os/make.py EP voice   records and checks the narration (episodes/EP_os.py: LINES, KEYS, SFX), writes os/EP.timing.js
-   python os/make.py EP video   renders os/EP.html, adds music and effects, re-checks every word -> videos/EP_os.mp4"""
+   python os/make.py EP video   renders os/EP.html, adds music and effects, re-checks every word -> videos/EP_os.mp4
+   python os/make.py EP mix     the same without rendering again. QUIET = [line numbers] in the episode silences the music under those lines"""
 import importlib.util, json, os, subprocess, sys
 import numpy as np, soundfile as sf
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
@@ -38,7 +39,7 @@ if step == 'voice':
     print(D2, 's', [next(q[0] for q in tm if q[3] == n) for n in range(len(E.LINES))])
 else:
     raw = f'{ROOT}/{ep}_os_render.mp4'
-    subprocess.run(['node', f'{ROOT}/three001/shoot.js', f'{ROOT}/os/{ep}.html', cut, raw], check=True, cwd=f'{ROOT}/os')
+    if step != 'mix': subprocess.run(['node', f'{ROOT}/three001/shoot.js', f'{ROOT}/os/{ep}.html', cut, raw], check=True, cwd=f'{ROOT}/os')
     s = open(timing).read(); tm = json.loads(s.split('window.TM=')[1].split(';window.D=')[0]); D = float(s.split('window.D=')[1].rstrip(';'))
     NOTE = {'C':262,'D':294,'E':330,'F':349,'G':392,'A':440,'c':523,'-':0}; SONG = 'CEGEAGE-DFAFGED-CEGAcAG-FEDEC---'
     mix, put = stick.soundtrack(D)
@@ -52,6 +53,8 @@ else:
     for w, kind in E.SFX: put(word(w), kinds[kind], 1.3)
     n = int(stick.SR*.15); mix[-n:] *= np.linspace(1, 0, n)
     n = int(stick.SR*3); mix[:n] *= np.r_[np.zeros(n//3*2), np.linspace(0, 1, n-n//3*2)]   # quiet under the hook so its words stay clear
+    for q in getattr(E, 'QUIET', []):
+        at = [w for w in tm if w[3] == q]; mix[int((at[0][0]-.1)*stick.SR):int((at[-1][1]+.1)*stick.SR)] = 0
     sf.write(f'{ROOT}/{ep}_os_bed.wav', mix/np.abs(mix).max()*.035, stick.SR)
     out = f'{ROOT}/videos/{ep}_os.mp4'
     subprocess.run(['ffmpeg','-v','error','-y','-i',raw,'-i',f'{ROOT}/{ep}_os_bed.wav','-filter_complex','[0:a][1:a]amix=inputs=2:duration=first:normalize=0[a]',

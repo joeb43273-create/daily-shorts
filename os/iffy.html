@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="out" width="1080" height="1920"></canvas>
+<script>window.TM=[[0,9,"",0]];window.D=10</script><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+/* character sheet: bash st.sh iffy 0 1 2 3 4 5 */
+import {back,box,floor,finish} from './kit.js';import {iffy} from './iffy.js';
+floor('boards',22);box(back,30,16,.2,0x7a5ad8,0,8,-4,0);const p=iffy();
+window.render=t=>{const i=Math.floor(t+.01),m=['happy','sly','worried','angry','shocked','happy'][i];p.pose(m,...[['down','up'],['hip','chin'],['down','down'],['hip','hip'],['up','up'],['down','down']][i],{t});p.num(i===5?7:0);p.g.rotation.y=i===5?Math.PI:.12;
+ return finish(t,[[0,0,2.6,9.5,0,2.2,0,0]])};window.ready=true;
+</script>

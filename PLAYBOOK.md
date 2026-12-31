@@ -2,6 +2,15 @@
 
 Channel: AimedLiving. Illustrated animation, aim 20-40 seconds, longer only if the story needs it (owner, 2026-12-27; no one-minute minimum). Every video is narrated, for a general audience.
 
+## THE SHOW (owner, 2026-12-30: this section wins over anything below it that disagrees)
+1. Every new video is a **"What if" story starring Iffy**. No other formats (chefs, fruit, facts, quizzes) unless the owner asks. The drawing style may change if he asks; "What if" and Iffy stay.
+2. **Iffy** ("What IF-fy") is the channel's mascot and must look identical every time: `import {iffy} from './iffy.js'` in the scene, never redraw or recolor him. Turquoise head, left eye bigger, orange hoodie, one red shoe and one yellow shoe, and a golden question mark over his head that turns into "!" in the shocked mood. Keep the mark in frame and uncovered by text; save "!" for the hook and the big turns. He is curious, lazy, overconfident and never learns. Props and hats are fine for a scene. Character sheet: `cd os; bash st.sh iffy 0 1 2 3 4 5`.
+3. **Voice: the sped-up Town narrator** (`VOICE = 'town'`) at any length. 30-45 s, about 115-150 words.
+4. **Topic**: a wish people really have (freeze time, clone yourself, read minds, a redo button, never sleep, be invisible, talk to animals). Why it works: "What if time stopped" got 889 TikTok views, 12% engagement and 16 shares; the other formats got 22-233 and none.
+5. **Story shape** (model: `episodes/007_os.py`, `os/007.html`): the wish in the first second; "Meet Iffy" and one simple rule; the fun part; it backfires; a strange clue planted early that only the twist explains (007: his first clone is number EIGHT, because he is number seven, and "7" shows on his back in the bathroom queue); the twist lands with a short silence (`HOLDS`); a last line that runs into the first line. New wish, sets, props, gags and shots every time.
+6. **Thumbnail = frame 1**: Iffy huge and shocked with "!", a picture that raises a question, 3-5 words that ask it (007: "WHICH ONE IS REAL?"), not the title repeated. His face stays above the caption (y=1430).
+7. Narration traps: start sentences with "He", not "Iffy" ("Iffy wakes" is heard as "if he wakes"); say his name after a word, as in "Meet Iffy" or "the real Iffy". Keep "button", "real" and "boring" out of KEYS: normal American speech fails the strict sound check on them.
+
 ## Voices (owner, 2026-12-27)
 - **Max** (the default for every video): `default_male_voice.flac`, `kit.EMOTION` .45, 3% faster and higher (both built into `kit.py`; do not override `kit.VOICE`, `kit.PITCH` or `kit.EMOTION`).
 - Use another saved voice only when the owner tells you to, for the videos he names. This replaces any older note about other narrators.
@@ -9,7 +18,7 @@ Channel: AimedLiving. Illustrated animation, aim 20-40 seconds, longer only if t
 ## How to build a video (owner, 2026-12-27: every video, every format, in Original Animation Style)
 
 - ONE mouth at a time per character (owner, 2026-12-27). Round open mouth or lined mouth, never both. Check stills where someone talks or is happy.
-- Voice (owner, 2026-12-27): Max for videos up to 40 s. Longer than 40 s uses the faster sped-up "Town narrator". Set `VOICE = 'town'` in the episode file; os/make.py handles it.
+- Voice: see THE SHOW. Set `VOICE = 'town'` in the episode file; os/make.py handles it.
 `os/kit.js` is the style: posable people and animals (`figure()`), sets, camera shots, hook title, one-word captions. Per episode write `episodes/NNN_os.py` (LINES, KEYS, SFX) and `os/NNN.html` (copy 002.html for a story, 003.html for what-if, 004.html for animals), then:
 `env/bin/python os/make.py NNN voice` (Max records and every word is checked), look at stills (`cd os; bash st.sh NNN 0 3 6 ...` then open sheet.jpg), `env/bin/python os/make.py NNN video` (renders, adds quiet music and effects, re-checks every word; must print `PROBLEMS []`). Output: videos/NNN_os.mp4 and videos/NNN_cover.jpg. Run one job at a time (2 CPU cores). Every format is narrated by Max; there are no stick figures and no silent videos any more. People replace stick figures; animals stay animals. three001/, three003/, three004/ and stick.py are older styles.
 
@@ -139,7 +148,7 @@ Already scheduled: 001 on 12-27, 002 on 12-28, 003 on 12-29. Make nothing for th
 
 ## Format: "What if" story (owner approved 2026-12-26 for daily posts)
 Copy the technique of `episodes/003_extra_minute.py` (now 20-40 s if the story allows; style sheet in RESEARCH.md) with a new story, sets and characters every time.
-Voice: Max, like every video (see Voices). Checks run line by line on the finished file; keep music under -29 dB relative and mute it where a check fails.
+Voice and mascot: see THE SHOW. Checks run line by line on the finished file; keep music under -29 dB relative and mute it where a check fails.
 
 ## TikTok (owner asked 2026-12-26; active once a TikTok channel is connected in Buffer)
 Same video, same day, 12:00 PM Pacific, on the TikTok channel: schedulingType automatic, metadata.tiktok.isAiGenerated true, caption = YouTube title and description, at most 5 hashtags. Buffer free: 10 queued posts per channel.

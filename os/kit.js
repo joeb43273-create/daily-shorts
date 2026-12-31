@@ -28,15 +28,15 @@ export function house(p,x,z,w,h,wall,roof,ry=0){const g=group(p,x,0,z);g.rotatio
  for(let i=0;i<6;i++)box(g,w*.075,.08,.7,i%2?0xf7efe0:roof,w/5-w*.19+i*w*.075,2.1,1.5,0).rotation.x=.45;return g}
 /* a figure: big round head, thin black limbs, small coat. head() can be replaced by animal heads */
 const ARMS={down:[[.6,1.3,.05],[.58,.92,.15]],hip:[[.68,1.35,.05],[.36,1.15,.3]],up:[[.85,2.0,.1],[.95,2.75,.2]],reach:[[.55,1.55,.55],[.3,1.55,1.05]],chin:[[.7,1.55,.3],[.35,1.95,.72]],out:[[.8,1.6,.1],[1.25,1.7,.2]],hold:[[.62,1.3,.45],[.24,1.45,.85]]};
-export function figure({coat=0x23305c,tie,hat,hatColor=0x2b2430,stache,skin=0xfdeed2,hair,parent=front,animal}={}){
+export function figure({coat=0x23305c,tie,hat,hatColor=0x2b2430,stache,skin=0xfdeed2,hair,parent=front,animal,shoes}={}){
  const g=group(parent);const tubes=[];
  const tube=(pts,r=.055)=>{const m=new T.Mesh(new T.BufferGeometry(),INK);m.castShadow=true;g.add(m);const set=p=>{m.geometry.dispose();m.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(p.map(v=>new T.Vector3(...v))),20,r,8)};set(pts);return set};
- const legs=[-1,1].map(d=>{const set=tube([[d*.17,.95,0],[d*.2,.5,.03],[d*.24,.08,0]]);const foot=ball(g,.13,INK,d*.27,.07,.07,[1.25,.6,1.5]);return{set,foot,d}});
+ const legs=[-1,1].map(d=>{const set=tube([[d*.17,.95,0],[d*.2,.5,.03],[d*.24,.08,0]]);const foot=ball(g,shoes?.17:.13,shoes?toon(shoes[(d+1)/2]):INK,d*.27,.07,.07,[1.25,.6,1.5]);return{set,foot,d}});
  cyl(g,.23,.46,.95,coat,0,1.33,0,.035,28);
  if(tie){mk(g,new T.ConeGeometry(.17,.34,3),0xfbf6ea,0,1.62,.29,0).rotation.x=Math.PI;box(g,.08,.42,.05,tie,0,1.48,.37,0).rotation.x=-.22}else for(let i=0;i<3;i++)ball(g,.035,INK,0,1.62-i*.22,.3+i*.05);
  const head=group(g,0,2.5,0);const skull=mk(head,new T.SphereGeometry(.78,48,32),skin,0,0,0,.04);skull.scale.set(1.04,.94,.96);
  const eyeZ=animal?.74:.73;
- for(const d of[-1,1]){if(animal?.patch)ball(head,.2,animal.patch,d*.27,.02,.68,[1,1.25,.45]);if(animal?.bigEyes)ball(head,.2,toon(animal.bigEyes),d*.26,.02,.69,[1,1,.35]);
+ for(const d of[-1,1]){if(animal?.patch)ball(head,.2,animal.patch,d*.27,.02,.68,[1,1.25,.45]);if(animal?.bigEyes)ball(head,animal.eyes?.[(d+1)/2]??.2,toon(animal.bigEyes,{emissive:animal.eyeGlow??0}),d*.26,.02,.69,[1,1,.35]);
   ball(head,.085,INK,d*.25,.02,animal?.patch||animal?.bigEyes?.78:eyeZ,[1,1.3,.45]);if(animal?.patch)ball(head,.04,WHITE,d*.25,.02,.82,[1,1,.3]);ball(head,.026,WHITE,d*.25+.03,.06,animal?.patch||animal?.bigEyes?.83:.775)}
  const brows=[-1,1].map(d=>{const b=mk(head,new T.CapsuleGeometry(.036,.24,4,8),0x1c1418,d*.27,.25,.72,0);b.rotation.z=Math.PI/2;return b});
  if(stache)for(const d of[-1,1])mk(head,new T.CapsuleGeometry(.05,.2,4,8),0x2a1a14,d*.13,-.23,.75,0).rotation.z=Math.PI/2+d*.3;
@@ -50,7 +50,7 @@ export function figure({coat=0x23305c,tie,hat,hatColor=0x2b2430,stache,skin=0xfd
  const arms=[-1,1].map(d=>{const set=tube([[d*.26,1.68,0],[d*.6,1.3,.05],[d*.58,.92,.15]]);const hand=ball(g,.11,animal?toon(animal.paw??skin):INK,0,0,0);return{set,hand,d}});
  /* mood: happy sly worried angry shocked. l/r: an ARMS name or [[elbow],[hand]] as for the right side. o: {talk, walk, t} */
  function pose(mood='happy',l='down',r='down',o={}){const t=o.t||0;
-  brows.forEach((b,i)=>{const d=i?1:-1;b.rotation.z=Math.PI/2+d*({happy:.03,sly:-.22,worried:.4,angry:-.45,shocked:.05}[mood]);b.position.y=mood==='shocked'?.34:mood==='sly'&&i?.33:.25});
+  brows.forEach((b,i)=>{const d=i?1:-1;b.rotation.z=Math.PI/2+d*({happy:.03,sly:-.22,worried:-.4,angry:.45,shocked:.05}[mood]);b.position.y=(mood==='shocked'?.34:mood==='sly'&&i?.33:.25)+(animal?.browUp??0)});
   const talking=!!o.talk&&Math.sin(t*19)>-.1;open.visible=mood==='shocked'||talking;open.scale.setScalar(mood==='shocked'?1.15:.75);open.scale.z=.45;
   const down=mood==='worried'||mood==='angry';smile.visible=!open.visible;smile.rotation.z=down?0:Math.PI+(mood==='sly'?.35:0);smile.position.set(0,down?my-.12:my,mz);
   [l,r].forEach((a,i)=>{const{set,hand,d}=arms[i],[e,h]=(ARMS[a]||a).map(v=>[v[0]*d,v[1],v[2]]);set([[d*.26,1.68,0],e,h]);hand.position.set(...h)});

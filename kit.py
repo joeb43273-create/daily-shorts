@@ -26,6 +26,7 @@ def align(wav, words):
 def letters(text):
     """Text as bare letters, so spelling of numbers, spacing and apostrophes don't count as mistakes."""
     from num2words import num2words
+    text = re.sub(r'\bify\b', 'iffy', text, flags=re.I)   # the recognizer's spelling of our mascot; his sound is checked by keys
     return re.sub('[^a-z]', '', re.sub(r'\d[\d,]*', lambda m: num2words(int(m[0].replace(',', ''))), text.lower()))
 
 def hear(wav, _ears=[]):
