@@ -100,6 +100,21 @@ YouTube Studio for 001 octopus after 48 h: 46% stayed, 54% swiped away at the st
 4. Hook text: on screen for the first 3 s, and it states the claim ("Its heart just STOPPED"), not the topic ("3 HEARTS?!").
 5. Ending: end on the last word with no silence after it, and the last frame matches the first.
 
+## Lessons from the owner's videos (owner, 2026-12-30: apply to every new video)
+From a faceless YouTube course and a Roblox animation walkthrough he shared. They add to the rules above and never loosen a check.
+1. Could anyone have made this? If yes, change it. Give it a point of view, a joke or a character choice only this channel would make.
+2. Make a show, not loose videos. Each video belongs to a named series with the same title pattern, opening and cast, so a viewer knows what the next one is. Vary the story, set, gags and shots every time, because YouTube does not pay for templated videos.
+3. Borrow ideas from outside the niche. Take a topic or structure that is working in a different niche and retell it with our own characters. Never make another version of a video our own niche is already copying.
+4. Spend AI effort on quality, not on more videos. Skipping a day beats posting a weak one.
+5. The problem is already in frame 1, visible to the viewer before the character notices it. It gets closer or worse at every beat, seems to end, then the twist lands.
+6. Loop by sound too: the small sound that opens the video plays again just before the last beat.
+7. Leave the strongest visual gag without any talking. Captions stay below faces.
+8. Look at one sheet of stills covering every shot before the full render, and fix the weak shots then.
+9. Finish each LOG.md line with a possible part 2. Make it only if the first one did well.
+10. Must read well on a TV as well as a phone: clean edges, no tiny details that carry the story, clear sound.
+11. Do not spend time on tags. Put it into the first second, the title and the story.
+Only when the owner asks: a wide 16:9 episode of 8 minutes or more, which can carry mid-video ads. It needs a real story, not Shorts stuck together.
+
 ## Thumbnail (every video)
 - Frame 1 is the thumbnail on all platforms: subject huge and in trouble, 3-5 bold words, readable at phone size, inside the middle 2:3 of the frame (grids crop top and bottom).
 - Pick that frame with `assets[].video.metadata.thumbnailOffset` (milliseconds) in `create_post`; check the post with get_post. Buffer takes no separate thumbnail image.
