@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="out" width="1080" height="1920"></canvas>
+<script src="011.timing.js"></script><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import {T,back,front,figure,box,cyl,ball,mk,group,toon,INK,WHITE,sm,mix,S,D,R,V,iffy,SKIN,GOLD,hide,addSet,w,at,put,pop,poof,tag,C,DAY,NIGHT,play} from "./stage.js";
+const he=iffy(),ann=figure({coat:0x8a3fd8,hair:0xd8481f}),ben=figure({coat:0x2f9d62,hat:'cap',hatColor:0xe0263c}),cal=figure({coat:0x2f86e0,hat:'bowler',stache:true}),post=figure({coat:0x24388f,hat:'cap',hatColor:0x24388f});
+const pals=[ann,ben,cal];hide(he.g,post.g,...pals.map(p=>p.g));
+/* the mind-reading helmet: side cups and two antennae, so his question mark stays in view */
+const helm=group(he.head);for(const d of[-1,1]){ball(helm,.27,toon(0xc9ced9),d*.8,.05,0,[.6,1,1]);cyl(helm,.035,.035,.8,0x6a7080,d*.84,.55,0,.012).rotation.z=-d*.12;ball(helm,.13,toon(d<0?0xff4fa0:0x35e06a,{emissive:d<0?0x7a1a40:0x106a30}),d*.9,1.0,0)}
+const band=mk(helm,new T.TorusGeometry(.8,.06,10,32,Math.PI),0x8a90a0,0,.05,-.25,.012);
+/* thought bubble with words */
+const bubbles=[...Array(3)].map(()=>{const g=hide(group(front));ball(g,.62,toon(0xffffff,{emissive:0x555560}),0,0,0,[1.55,.85,.4]);for(const[x,y,r]of[[-.35,-.65,.14],[-.55,-.92,.08]])ball(g,r,toon(0xffffff,{emissive:0x555560}),x,y,0);return g});
+const think=(i,x,y,z,words,s=1,col='#ff5a8a')=>{put(bubbles[i],x,y,z,0,s);tag(x,y,z+.3,words,col,Math.round(Math.min(92,820/Math.max(1,words.length))*s))};
+/* gifts */
+const drum=hide(group(front));cyl(drum,.55,.55,.6,0xe0263c,0,0,0,.03,30);for(const y of[-.32,.32])cyl(drum,.59,.59,.08,0xffcf1f,0,y,0,.02,30);const bow=group(drum,0,.48,0);for(const d of[-1,1])mk(bow,new T.TorusGeometry(.15,.06,10,20),0x35c46a,d*.16,0,0,.012);
+const bike=hide(group(front));for(const x of[-.75,.75]){mk(bike,new T.TorusGeometry(.5,.07,12,32),0x2b2430,x,.57,0,.015)}for(const[x,y,l,r]of[[-.4,.75,.85,-1.0],[0,.9,.9,1.57],[.35,.72,.9,.75],[-.1,.7,.7,.35],[.65,1.0,.9,.25],[-.3,1.1,.4,0]])cyl(bike,.055,.055,l,0xe0263c,x,y,0,.012).rotation.z=r;box(bike,.4,.1,.16,0x2b2430,-.3,1.34,0);box(bike,.4,.08,.1,0x2b2430,.55,1.45,0);
+const dogM=()=>{const g=hide(group(front)),c=0xc98a4b;mk(g,new T.SphereGeometry(.3,18,14),c,0,-.42,-.05,.03).scale.set(.9,1.1,.9);mk(g,new T.SphereGeometry(.4,22,16),c,0,.1,0,.03);for(const d of[-1,1]){mk(g,new T.CapsuleGeometry(.11,.28,6,10),0x7a4a22,d*.4,.08,0,.02).rotation.z=d*.35;cyl(g,.08,.08,.26,c,d*.15,-.78,.02,.02);ball(g,.11,WHITE,d*.16,.18,.33,[1,1,.5]);ball(g,.055,INK,d*.16,.18,.38)}mk(g,new T.SphereGeometry(.17,14,10),0xfff3e0,0,-.04,.3,.015);ball(g,.06,INK,0,.03,.47);mk(g,new T.ConeGeometry(.2,.45,16),0xff4fa0,.1,.65,0,.02).rotation.z=-.2;ball(g,.07,toon(GOLD),.15,.88,0);return g};
+const dog=dogM(),pup=dogM();
+const bone=hide(group(front));cyl(bone,.07,.07,.55,0xfff3e0,0,0,0,.015).rotation.z=Math.PI/2;for(const x of[-.3,.3])for(const y of[-.09,.09])ball(bone,.11,toon(0xfff3e0),x,y,0);
+const gift=hide(group(front));box(gift,.9,.75,.6,0x2f9fe8,0,0,0,.025);box(gift,.18,.77,.62,0xffcf1f,0,0,0,0);box(gift,.92,.16,.62,0xffcf1f,0,0,0,0);for(const d of[-1,1])mk(gift,new T.TorusGeometry(.15,.06,10,20),0xffcf1f,d*.16,.45,0,.012);
+/* home: a door, a tall bed, and the party */
+const door=hide(group(front,1.4,0,-1.6));box(door,2.0,3.9,.1,0xfff2b0,0,1.95,-.12,0);for(const x of[-1.08,1.08])box(door,.18,4.1,.3,0x6a4024,x,2.05,0);box(door,2.34,.2,.3,0x6a4024,0,4.1,0);const leaf=group(door,-.98,0,0);box(leaf,1.96,3.9,.12,0xa0673a,.98,1.95,0,.03);ball(leaf,.1,toon(GOLD),1.7,1.9,.12);
+const lock=hide(group(front));box(lock,.5,.4,.15,GOLD,0,0,0);mk(lock,new T.TorusGeometry(.16,.05,10,20,Math.PI),0xb8c0cc,0,.2,0,.012);
+const bed=hide(group(front));for(const x of[-1.7,1.7])box(bed,.2,3.1,.9,0x6a4024,x,1.55,-.2);box(bed,3.6,.5,1.3,0x2f6fe0,0,3.15,-.1,.03);box(bed,1.1,.35,1.0,0xffffff,-1.15,3.55,-.1,.03);box(bed,.2,1.1,1.2,0x6a4024,-1.82,3.6,-.15);
+const balloons=[...Array(9)].map((_,i)=>{const g=hide(group(front));ball(g,.36,toon([0xff4fa0,0xffcf1f,0x35c46a,0x2f9fe8,0xe0263c][i%5]),0,0,0,[1,1.2,1]);cyl(g,.008,.008,1,0xffffff,0,-.9,0,0);return g});
+const party=(t)=>balloons.forEach((g,i)=>put(g,-2.8+i*.7,4.5+(i%3)*.55+Math.sin(t*2+i)*.12,-1.6-(i%2)));
+const cake=hide(group(front));cyl(cake,.6,.6,.45,0xff8fc0,0,0,0,.03,30);cyl(cake,.4,.4,.35,0xfff3e0,0,.4,0,.03,30);for(let i=0;i<5;i++){cyl(cake,.03,.03,.3,0x2f9fe8,-.24+i*.12,.72,0,0);ball(cake,.05,toon(0xffd83d,{emissive:0xa07810}),-.24+i*.12,.92,0,[1,1.5,1])}
+/* shots */
+const HOLD=[[.95,1.75,.3],[.86,2.35,.62]];
+const friends=(t,mood='sly',y=0)=>pals.forEach((p,i)=>{at(p,[-1.9,1.9,0][i],[-.8,-.8,-2.4][i],[.35,-.35,0][i],y);p.pose(mood,'down','chin',{t:t+i})});
+const hook=(t,z0,z1,u,words=['GET HIM!','TONIGHT!'],mood='shocked')=>{friends(t);at(he,0,2.4,Math.sin(t*2.4)*.1);he.pose(mood,HOLD,HOLD,{t});helm.visible=true;think(0,-1.1,4.15+Math.sin(t*3)*.06,1.4,words[0],.95);think(1,1.15,4.4+Math.cos(t*3)*.06,1.2,words[1],.95);return[C(mix(z0,z1,u),3.5,0,3.2),{set:'street',sky:['#5a3fc0','#ffb0c8']}]};
+const night={set:'room',wall:0x2a2f6a,light:.55,pane:0x101640};
+const pink={set:'room',wall:0xff7fb0,light:1};
+const gifts=(t,words,n)=>{friends(t,'happy');party(t);at(he,0,.9);he.pose(n?'worried':'happy','down','down',{t});helm.visible=true;think(0,0,4.55,1.0,words,1.05,'#8a3fd8');return n};
+const shots=[
+ [0,(t,u)=>hook(t,12.2,11.4,u)],
+ /* 1 the helmet */
+ [S[1],(t,u)=>{helm.visible=false;at(he,-.7,.8,.35);he.pose('sly','hip','reach',{t});helmProp.visible=true;helmProp.position.set(.55,1.7+Math.sin(t*4)*.08,1.7);return[C(mix(9.6,8.4,u),2.8,0,2.4),{set:'room',wall:0x8a6af0}]}],
+ [w('funny',1),(t,u)=>{at(he,0,.8);const k=sm(0,.5,u);he.pose('happy',HOLD,HOLD,{t});helm.visible=true;helm.position.y=mix(1.6,0,k);poof(0,2.6,1.6,(u-.45)/.55,1);return[C(mix(7.6,6.8,u),2.75,0,2.7),{set:'room',wall:0x8a6af0}]}],
+ [w('suddenly',1),(t,u)=>{helm.position.y=0;at(he,0,.8,Math.sin(t*8)*.2);he.pose('shocked','up','up',{t});helm.visible=true;think(0,-1.15,3.9,.6,'BLAH!');think(1,1.15,4.4,.4,'HMM...',1,'#2f9fe8');think(2,1.25,2.6,.9,'OOH!',.8,'#2a9d50');return[C(mix(12,11,u),3.2,0,3.0),{set:'room',wall:0xffb52e}]}],
+ /* 2 mailman and dog */
+ [S[2],(t,u)=>{at(post,.9,.2,-.3);post.pose('worried','down','hold',{t});put(gift,.75,1.45,1.35,.15,1);at(he,-1.25,.7,.4);he.pose('sly','hip','chin',{t});helm.visible=true;think(0,.9,4.35,.4,'NAP...',1,'#2f9fe8');return[C(mix(11.8,10.8,u),3,0,2.7),{set:'street'}]}],
+ [w('dog',2)-.15,(t,u)=>{put(dog,.85,1.35+Math.abs(Math.sin(t*6))*.12,1.1,-.25,1.35);at(he,-1.0,.6,.4);he.pose('happy','hip','down',{t});helm.visible=true;think(0,.9,3.65,.8,'',1.1);put(bone,.9,3.65,1.6,t*.8,1.5);return[C(mix(10.6,9.6,u),2.8,0,2.45),{set:'street'}]}],
+ [w('he',2),(t,u)=>{at(he,0,.9);he.pose('happy','up','up',{t});helm.visible=true;return[C(mix(9.6,8.6,u),3,0,2.75),{set:'street',sky:['#ff8fb0','#ffd9b0']},'BEST. DAY.']}],
+ /* 3 the friends */
+ [S[3],(t,u)=>{friends(t);at(he,0,1.9,0);he.pose('worried','down','down',{t});helm.visible=true;return[C(mix(13,11.8,u),3.2,0,2.6),{set:'street'}]}],
+ [w("don't",3)-.1,(t,u)=>{at(ann,-.9,.4,.4);ann.pose('sly','down','chin',{t});at(ben,1.0,.4,-.4);ben.pose('sly','chin','down',{t});think(0,0,4.5,.6,"DON'T TELL HIM",1.05);return[C(mix(11,10,u),3,0,2.9),{set:'street',light:.85}]}],
+ [w('tonight',3)-.1,(t,u)=>{at(cal,0,.8);cal.pose('sly',[[.55,1.5,.5],[.15,1.6,1.0]],[[.55,1.5,.5],[.15,1.6,1.0]],{t});think(0,0,4.15,.6,'WE GET HIM',1.15,'#e0263c');return[C(mix(9.4,7.8,u),2.8,0,2.9),{set:'street',light:.65,sky:['#3a1f5a','#c05070']}]}],
+ /* 4 run, lock, hide */
+ [S[4],(t,u)=>{at(he,0,.9);he.pose('shocked',HOLD,HOLD,{t});helm.visible=true;return[C(mix(7.4,6.4,u),2.75,0,2.6),{set:'street',light:.75},'GET HIM?!']}],
+ [w('runs',4)-.1,(t,u)=>{at(he,mix(-3,2.4,u),.9,1.2);he.pose('shocked','up','up',{t,walk:true});helm.visible=true;return[C(12,3,0,2.6),{set:'street'}]}],
+ [w('locks',4),(t,u)=>{door.visible=true;door.position.set(.6,0,-.4);leaf.rotation.y=0;put(lock,1.5,1.9,0,0,1.6*pop(u*2.5));at(he,-1.1,.7,.55);he.pose('worried','down','reach',{t});helm.visible=true;return[C(mix(12,11,u),2.9,0,2.5),{set:'room',wall:0x59cfa0}]}],
+ [w('hides',4),(t,u)=>{put(bed,0,0,.3);at(he,.1,.2,0,-.35+Math.sin(t*30)*.02,.82);he.pose('worried','hip','chin',{t});helm.visible=true;return[C(mix(11.4,10,u),2.9,0,2.4),{set:'room',wall:0x59cfa0,light:.75}]}],
+ /* 5 midnight */
+ [S[5],(t,u)=>{door.visible=true;door.position.set(0,0,-.4);leaf.rotation.y=-sm(S[5]+.15,S[5]+1.3,t)*1.6;return[C(mix(12.6,11,u),2.8,0,2.5),{...night},'MIDNIGHT']}],
+ [w('steps',5)-.2,(t,u)=>{put(bed,0,0,.3);at(he,.1,.2,0,-.35+Math.sin(t*40)*.03,.82);he.pose('shocked',HOLD,HOLD,{t});helm.visible=true;return[C(mix(9.6,6.6,u),2.5,0,1.9),{...night,light:mix(.6,.25,u)}]}],
+ /* 6 surprise */
+ [S[6],(t,u)=>{const j=Math.abs(Math.sin(t*9))*.3;friends(t,'happy',j);party(t);at(he,0,1.6);he.pose('shocked','up','up',{t});helm.visible=true;put(cake,1.15,1.3,2.6,0,.85);tag(0,5.5,0,'SURPRISE!','#ffd83d',130);poof(0,3,.5,u*1.6,2);return[C(mix(13.4,12.4,u),3.4,0,3.1),pink]}],
+ [w('a',6)-.1,(t,u)=>{friends(t,'happy');party(t);at(he,0,1.2);he.pose('happy',HOLD,HOLD,{t});helm.visible=true;put(cake,0,1.35,2.5,0,1);return[C(mix(10.6,9.4,u),3,0,2.65),pink,'FOR HIM!']}],
+ /* 7 every present, spoiled */
+ [S[7],(t,u)=>{gifts(t,'HOPE HE LIKES...',false);return[C(mix(12,11.2,u),3.2,0,3.0),pink]}],
+ [w('drum',7)-.15,(t,u)=>{gifts(t,'THE DRUM',true);put(drum,1.1,1.4,2.0,t*.6,1.1*pop(u*3));return[C(mix(11.4,11,u),3.2,0,2.9),pink]}],
+ [w('bike',7)-.25,(t,u)=>{gifts(t,'THE BIKE',true);put(drum,1.3,.6,1.4,0,.9);put(bike,-1.25,0,2.1,.35,.9*pop(u*3));return[C(mix(11.4,11,u),3.2,0,2.7),pink]}],
+ [w('puppy',7)-.25,(t,u)=>{gifts(t,'THE PUPPY',true);put(pup,.9,1.6+Math.abs(Math.sin(t*8))*.25,2.1,-.2,1.2*pop(u*3));put(bike,-1.5,.4,1.2,.4,.8);return[C(mix(11.4,10.6,u),3.2,0,2.8),pink]}],
+ [S[8],(t,u)=>{party(t);at(he,0,1.4);he.pose('worried','down','down',{t});helm.visible=true;put(drum,-1.3,.6,2.0);put(bike,1.4,.3,.8,-.3);put(pup,1.05,.95,2.6,-.3,.8);return[C(mix(10.4,9.4,u),3,0,2.6),{set:'room',wall:0x6a5ad0,light:.85},'NO SURPRISES.']}],
+ [w('so',8),(t,u)=>hook(t,13,12.2,u)],
+];
+const helmProp=hide(group(front));for(const d of[-1,1]){ball(helmProp,.27,toon(0xc9ced9),d*.5,0,0,[.6,1,1]);ball(helmProp,.13,toon(d<0?0xff4fa0:0x35e06a),d*.6,.9,0);cyl(helmProp,.035,.035,.8,0x6a7080,d*.56,.5,0,.012).rotation.z=-d*.1}mk(helmProp,new T.TorusGeometry(.5,.06,10,32,Math.PI),0x8a90a0,0,.05,0,.012);
+play(shots,['WHY DO THEY','WANT HIM?'],()=>{helm.position.y=0;helm.visible=true});
+</script>
